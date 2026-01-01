@@ -5,7 +5,6 @@
         <Border Background="{StaticResource BackgroundColor}"
                 Padding="20">
             <StackPanel Spacing="30">
-                <controls:LogoComponent Classes="Icon" />
                 <controls:LogoComponent Classes="TextLogo" />
             </StackPanel>
         </Border>
@@ -15,9 +14,11 @@
         <!-- Set Defaults -->
         <Setter Property="Template">
             <ControlTemplate>
-                <Svg Path="/Assets/Images/logo.svg"
-                     Width="{TemplateBinding Size}"
-                     Height="{TemplateBinding Size}" />
+                <TextBlock Text="SVOlauncher"
+                           VerticalAlignment="Center"
+                           FontSize="26"
+                           FontWeight="Bold"
+                           Foreground="{StaticResource HeadlineColor}" />
             </ControlTemplate>
         </Setter>
     </Style>
@@ -28,10 +29,7 @@
             <ControlTemplate>
                 <StackPanel Orientation="Horizontal"
                             Spacing="15">
-                    <Svg Path="/Assets/Images/logo.svg"
-                         Width="{TemplateBinding Size}"
-                         Height="{TemplateBinding Size}" />
-                    <TextBlock Text="GAMERVII"
+                    <TextBlock Text="SVOlauncher"
                                VerticalAlignment="Center"
                                FontSize="26"
                                FontWeight="Bold"

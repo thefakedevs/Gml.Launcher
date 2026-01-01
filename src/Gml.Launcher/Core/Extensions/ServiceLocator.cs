@@ -40,6 +40,12 @@ public static class ServiceLocator
             typeof(ISettingsService)
         );
 
+        // Регистрация сервиса загрузки скинов
+        Locator.CurrentMutable.RegisterConstant(
+            new SkinUploadService(),
+            typeof(ISkinUploadService)
+        );
+
         AppDomain.CurrentDomain.UnhandledException += (_, args) =>
         {
             SentrySdk.CaptureException((Exception)args.ExceptionObject);

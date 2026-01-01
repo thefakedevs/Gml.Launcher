@@ -92,8 +92,11 @@ public class OverviewPageViewModel : PageViewModelBase
                            ?? Locator.Current.GetService<ISettingsService>()
                            ?? throw new ServiceNotFoundException(typeof(ISettingsService));
 
+        var skinUploadService = Locator.Current.GetService<ISkinUploadService>()
+                                ?? throw new ServiceNotFoundException(typeof(ISkinUploadService));
+
         GoProfileCommand = ReactiveCommand.CreateFromObservable(
-            () => screen.Router.Navigate.Execute(new ProfilePageViewModel(screen, User, _gmlManager))
+            () => screen.Router.Navigate.Execute(new ProfilePageViewModel(screen, User, _gmlManager, skinUploadService))
         );
 
         GoModsCommand = ReactiveCommand.CreateFromObservable(
@@ -557,6 +560,15 @@ public class OverviewPageViewModel : PageViewModelBase
         else
         {
             profilesData = await _gmlManager.GetProfiles(User.AccessToken);
+        }
+
+        // Debug: проверяем что приходит в Background
+        if (profilesData.Data != null)
+        {
+            foreach (var p in profilesData.Data)
+            {
+                Debug.WriteLine($"Profile: {p.Name}, Background: {p.Background ?? "NULL"}");
+            }
         }
 
         ListViewModel.Profiles = new ObservableCollection<ProfileReadDto>(profilesData.Data ?? []);

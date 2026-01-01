@@ -1,4 +1,4 @@
-﻿<Styles xmlns="https://github.com/avaloniaui"
+<Styles xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="using:Gml.Launcher.Views.Components"
         xmlns:gif="clr-namespace:L1.Avalonia.Gif;assembly=L1.Avalonia.Gif">
@@ -7,19 +7,66 @@
                                       Height="1080" />
     </Design.PreviewWith>
 
-    <Style Selector="controls|BackgroundComponent.Image">
+    <Style Selector="controls|BackgroundComponent">
         <Setter Property="Template">
             <ControlTemplate>
-                <Image Stretch="UniformToFill"
-                       Source="{TemplateBinding Source}" />
-            </ControlTemplate>
-        </Setter>
-    </Style>
-    <Style Selector="controls|BackgroundComponent.Gif">
-        <Setter Property="Template">
-            <ControlTemplate>
-                <gif:GifImage Stretch="UniformToFill"
-                              SourceStream="{TemplateBinding SourceStream}" />
+                <Grid>
+                    <!-- Старое изображение (для fade out) -->
+                    <Image Stretch="UniformToFill"
+                           Name="PART_OldImage"
+                           IsVisible="False">
+                        <Image.Effect>
+                            <BlurEffect Radius="{TemplateBinding BlurRadius}" />
+                        </Image.Effect>
+                        <Image.Transitions>
+                            <Transitions>
+                                <DoubleTransition Property="Opacity" Duration="0:0:0.6" />
+                            </Transitions>
+                        </Image.Transitions>
+                    </Image>
+                    
+                    <gif:GifImage Stretch="UniformToFill"
+                                  Name="PART_OldGif"
+                                  IsVisible="False">
+                        <gif:GifImage.Effect>
+                            <BlurEffect Radius="{TemplateBinding BlurRadius}" />
+                        </gif:GifImage.Effect>
+                        <gif:GifImage.Transitions>
+                            <Transitions>
+                                <DoubleTransition Property="Opacity" Duration="0:0:0.6" />
+                            </Transitions>
+                        </gif:GifImage.Transitions>
+                    </gif:GifImage>
+                    
+                    <!-- Новое изображение (для fade in) -->
+                    <Image Stretch="UniformToFill"
+                           Source="{TemplateBinding Source}"
+                           Name="PART_Image"
+                           Opacity="0">
+                        <Image.Effect>
+                            <BlurEffect Radius="{TemplateBinding BlurRadius}" />
+                        </Image.Effect>
+                        <Image.Transitions>
+                            <Transitions>
+                                <DoubleTransition Property="Opacity" Duration="0:0:0.6" />
+                            </Transitions>
+                        </Image.Transitions>
+                    </Image>
+                    
+                    <gif:GifImage Stretch="UniformToFill"
+                                  SourceStream="{TemplateBinding SourceStream}"
+                                  Name="PART_GifImage"
+                                  Opacity="0">
+                        <gif:GifImage.Effect>
+                            <BlurEffect Radius="{TemplateBinding BlurRadius}" />
+                        </gif:GifImage.Effect>
+                        <gif:GifImage.Transitions>
+                            <Transitions>
+                                <DoubleTransition Property="Opacity" Duration="0:0:0.6" />
+                            </Transitions>
+                        </gif:GifImage.Transitions>
+                    </gif:GifImage>
+                </Grid>
             </ControlTemplate>
         </Setter>
     </Style>

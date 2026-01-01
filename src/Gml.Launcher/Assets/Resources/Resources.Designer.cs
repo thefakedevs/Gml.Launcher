@@ -660,9 +660,9 @@ namespace Gml.Launcher.Assets.Resources {
         /// <summary>
         ///   Ищет локализованную строку, похожую на Website.
         /// </summary>
-        public static string Website {
+        public static string Discord {
             get {
-                return ResourceManager.GetString("Website", resourceCulture);
+                return ResourceManager.GetString("Discord", resourceCulture);
             }
         }
 

@@ -13,7 +13,8 @@
              x:Class="Gml.Launcher.Views.Pages.SettingsPageView">
     <Grid>
         <!-- Background -->
-        <components:BackgroundComponent Grid.Column="0" />
+        <components:BackgroundComponent Grid.Column="0" 
+                                        BlurRadius="{DynamicResource BackgroundBlurRadius}" />
         <Border Padding="20">
             <Grid ColumnDefinitions="350, 30, .6*, 30 0.2*" RowDefinitions="Auto, 30, *">
 

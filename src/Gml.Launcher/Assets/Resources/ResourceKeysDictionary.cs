@@ -45,6 +45,7 @@ public static class ResourceKeysDictionary
     public const string NewsOffline = "NewsOffline";
     public const string NewsEmptyTitle = "NewsEmptyTitle";
     public const string NewsEmptyContent = "NewsEmptyContent";
-    public const string Host = "http://localhost:52842";
-    public const string FolderName = "GamerVIILacunerhV2";
+    public const string Host = "https://launcher.artembay.ru";
+    public const string AuthHost = "https://auth.launcher.artembay.ru";
+    public const string FolderName = "SvoLauncher";
 }

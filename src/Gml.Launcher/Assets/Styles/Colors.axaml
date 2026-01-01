@@ -1,8 +1,8 @@
 ﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <SolidColorBrush x:Key="PrimaryColor">#008C45</SolidColorBrush>
-    <SolidColorBrush x:Key="PrimaryColorHover">#01763B</SolidColorBrush>
+    <SolidColorBrush x:Key="PrimaryColor">#1D5CFB</SolidColorBrush>
+    <SolidColorBrush x:Key="PrimaryColorHover">#1C4DC8</SolidColorBrush>
     <SolidColorBrush x:Key="PrimaryTransparentColor">#101412</SolidColorBrush>
 
     <SolidColorBrush x:Key="HeadlineColor">#FFFFFF</SolidColorBrush>
@@ -24,11 +24,14 @@
 
     <SolidColorBrush x:Key="BadgeBorder">#20FFFFFF</SolidColorBrush>
 
+    <!-- Background Settings -->
+    <x:Double x:Key="BackgroundBlurRadius">3</x:Double>
+
     <LinearGradientBrush x:Key="ProfileLinearGradient" StartPoint="0%, 0%" EndPoint="0%, 100%" Opacity=".3">
         <LinearGradientBrush.GradientStops>
             <GradientStop Offset="0" Color="Transparent" />
             <GradientStop Offset="0.2" Color="#10018A44" />
-            <GradientStop Offset="1" Color="#018A44" />
+            <GradientStop Offset="1" Color="#0047FB" />
         </LinearGradientBrush.GradientStops>
     </LinearGradientBrush>
 
@@ -39,7 +42,7 @@
         </LinearGradientBrush.GradientStops>
     </LinearGradientBrush>
 
-    <LinearGradientBrush x:Key="BackgroundOverlay" StartPoint="50%, -80%" EndPoint="50%, 100%" Opacity=".9">
+    <LinearGradientBrush x:Key="BackgroundOverlay" StartPoint="50%, -80%" EndPoint="50%, 100%" Opacity=".5">
         <LinearGradientBrush.GradientStops>
             <GradientStop Offset="0" Color="Transparent" />
             <GradientStop Offset="0.3" Color="#0E0E0E" />
