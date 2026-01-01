@@ -1,8 +1,10 @@
 using System;
-using System.Collections.ObjectModel;
 using System.Diagnostics;
-using System.Linq;
+using System.Net.Http;
 using System.Reactive.Concurrency;
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
@@ -29,8 +31,10 @@ public class LoginPageViewModel : PageViewModelBase
     private readonly IBackendChecker _backendChecker;
     private readonly IStorageService _storageService;
     private readonly ISystemService _systemService;
-    private ObservableCollection<string> _errorList = [];
     private bool _isProcessing;
+
+    // Токен отмены для цикла опроса (polling)
+    private CancellationTokenSource? _pollingCts;
 
     internal LoginPageViewModel(IScreen screen,
         IObservable<bool> onClosed,
@@ -59,19 +63,18 @@ public class LoginPageViewModel : PageViewModelBase
                           ?? Locator.Current.GetService<IBackendChecker>()
                           ?? throw new ServiceNotFoundException(typeof(IBackendChecker));
 
-
         _screen.OnClosed.Subscribe(DisposeConnections);
 
         LoginCommand = ReactiveCommand.CreateFromTask(OnAuth);
-        Verify2FaCommand = ReactiveCommand.CreateFromTask(OnVerify2Fa);
+
+        // Команда отмены входа (кнопка "Назад" или "Отмена" в UI, если есть)
+        CancelAuthCommand = ReactiveCommand.Create(CancelPolling);
 
         RxApp.MainThreadScheduler.Schedule(CheckAuth);
     }
 
-    [Reactive] public string Login { get; set; }
-    [Reactive] public string Password { get; set; }
-    [Reactive] public string TwoFactorCode { get; set; }
     [Reactive] public bool Is2FaVisible { get; set; }
+    [Reactive] public bool IsWaitingForBrowserAuth { get; set; }
 
     public bool IsProcessing
     {
@@ -83,22 +86,26 @@ public class LoginPageViewModel : PageViewModelBase
         }
     }
 
-    public ObservableCollection<string> Errors
-    {
-        get => _errorList;
-        set => this.RaiseAndSetIfChanged(ref _errorList, value);
-    }
-
     public bool IsNotProcessing => !_isProcessing;
 
     public bool BackendIsActive => !_backendChecker.IsOffline;
 
     public ICommand LoginCommand { get; set; }
-    public ICommand Verify2FaCommand { get; set; }
+    public ICommand CancelAuthCommand { get; set; }
 
     private void DisposeConnections(bool isClosed)
     {
+        CancelPolling();
         _gmlClientManager.Dispose();
+    }
+
+    private void CancelPolling()
+    {
+        _pollingCts?.Cancel();
+        _pollingCts?.Dispose();
+        _pollingCts = null;
+        IsWaitingForBrowserAuth = false;
+        IsProcessing = false;
     }
 
     private async void CheckAuth()
@@ -107,9 +114,16 @@ public class LoginPageViewModel : PageViewModelBase
 
         if (authUser is { IsAuth: true } && authUser.ExpiredDate > DateTime.Now)
         {
-            _screen.Router.Navigate.Execute(new OverviewPageViewModel(_screen, authUser, _onClosed));
-            await _gmlClientManager.OpenServerConnection(authUser);
+            await FinalizeLogin(authUser);
         }
+    }
+
+    private async Task FinalizeLogin(AuthUser authUser)
+    {
+        // Переход в UI
+        _screen.Router.Navigate.Execute(new OverviewPageViewModel(_screen, authUser, _onClosed));
+        // Подключение сокетов
+        await _gmlClientManager.OpenServerConnection(authUser);
     }
 
     private async Task OnAuth(CancellationToken arg)
@@ -117,140 +131,216 @@ public class LoginPageViewModel : PageViewModelBase
         try
         {
             IsProcessing = true;
-            Errors.Clear();
 
-            Debug.WriteLine("Starting authentication...");
-            var authInfo = await _gmlClientManager.Auth(Login, Password, _systemService.GetHwid());
-            Debug.WriteLine($"Auth response - IsAuth: {authInfo.User?.IsAuth}, Has2Fa: {authInfo.User?.Has2Fa}");
-            Debug.WriteLine($"Auth message: {authInfo.Message}");
-            Debug.WriteLine($"Auth details: {string.Join(", ", authInfo.Details)}");
+            var authHost = ResourceKeysDictionary.AuthHost;
 
-            // Проверяем, требуется ли 2FA по сообщению об ошибке
-            if (authInfo.User is not null && authInfo.User.Has2Fa)
+            using var httpClient = new HttpClient();
+            // Запрашиваем polling метод
+            var requestBody = new { deliveryMethod = "polling" };
+            var jsonContent = JsonSerializer.Serialize(requestBody);
+            var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
+
+            var prepareUrl = $"{authHost.TrimEnd('/')}/api/auth/prepare";
+            var response = await httpClient.PostAsync(prepareUrl, content, arg);
+            response.EnsureSuccessStatusCode();
+
+            var responseContent = await response.Content.ReadAsStringAsync(arg);
+
+            // 1. Извлекаем deliveryTarget для поллинга
+            string deliveryTarget;
+            try
             {
-                Debug.WriteLine("2FA required based on error message");
-                Is2FaVisible = true;
-                TwoFactorCode = string.Empty;
-                return;
-            }
-
-            if (authInfo.User?.IsAuth == true)
-            {
-                if (authInfo.User.Has2Fa)
+                using var doc = JsonDocument.Parse(responseContent);
+                if (doc.RootElement.TryGetProperty("deliveryTarget", out var targetElement))
                 {
-                    Debug.WriteLine("User has 2FA enabled, showing 2FA input");
-                    Is2FaVisible = true;
-                    TwoFactorCode = string.Empty;
-                    return;
+                    deliveryTarget = targetElement.GetString()
+                                     ?? throw new InvalidOperationException("deliveryTarget is null");
                 }
-
-                Debug.WriteLine("Authentication successful, no 2FA required");
-                await _storageService.SetAsync(StorageConstants.User, authInfo.User);
-                _screen.Router.Navigate.Execute(new OverviewPageViewModel(_screen, authInfo.User, _onClosed));
-                return;
+                else
+                {
+                    throw new InvalidOperationException("deliveryTarget not found in response");
+                }
             }
-
-            Debug.WriteLine("Authentication failed");
-            if (_screen is { } mainView)
+            catch (Exception ex)
             {
-                if (!authInfo.Details.Any())
-                    mainView.Manager
-                        .CreateMessage(true, "#D03E3E",
-                            LocalizationService.GetString(ResourceKeysDictionary.InvalidAuthData),
-                            authInfo.Message)
-                        .Dismiss()
-                        .WithDelay(TimeSpan.FromSeconds(3))
-                        .Queue();
-
-                Errors = new ObservableCollection<string>(authInfo.Details);
+                throw new Exception("Failed to parse auth response", ex);
             }
+
+            // 2. Формируем URL для браузера
+            var responseBytes = Encoding.UTF8.GetBytes(responseContent);
+            var base64Encoded = Convert.ToBase64String(responseBytes);
+
+            var authUrl = $"{authHost.TrimEnd('/')}/auth?polling={Uri.EscapeDataString(base64Encoded)}";
+            Debug.WriteLine($"Opening auth URL: {authUrl}");
+
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = authUrl,
+                UseShellExecute = true
+            });
+
+            IsWaitingForBrowserAuth = true;
+            IsProcessing = false;
+
+            // 3. Запускаем Long Polling
+            CancelPolling();
+            _pollingCts = new CancellationTokenSource();
+
+            _ = PollAuthenticationAsync(deliveryTarget, _pollingCts.Token);
+
         }
         catch (Exception exception)
         {
-            Debug.WriteLine($"Authentication error: {exception}");
-            if (_screen is { } mainView)
-            {
-                mainView.Manager
-                    .CreateMessage(true, "#D03E3E",
-                        LocalizationService.GetString(ResourceKeysDictionary.InvalidAuthData),
-                        exception.Message)
-                    .Dismiss()
-                    .WithDelay(TimeSpan.FromSeconds(3))
-                    .Queue();
-            }
-
-            Debug.WriteLine(exception);
-            SentrySdk.CaptureException(exception);
-        }
-        finally
-        {
-            IsProcessing = false;
+            HandleAuthError(exception);
         }
     }
 
-    private async Task OnVerify2Fa(CancellationToken arg)
+    private async Task PollAuthenticationAsync(string deliveryTarget, CancellationToken token)
     {
+        using var httpClient = new HttpClient();
+
+        // Увеличиваем таймаут клиента, так как сервер держит соединение 30 секунд.
+        // Ставим 40, чтобы клиент не разорвал соединение раньше сервера.
+        httpClient.Timeout = TimeSpan.FromSeconds(40);
+
+        var authHost = ResourceKeysDictionary.AuthHost;
+        var pollUrl = $"{authHost.TrimEnd('/')}/api/auth/poll/{deliveryTarget}";
+
         try
         {
-            IsProcessing = true;
-            Errors.Clear();
-
-            Debug.WriteLine($"Verifying 2FA code: {TwoFactorCode}");
-            var authInfo = await _gmlClientManager.AuthWith2Fa(Login, Password, _systemService.GetHwid(), TwoFactorCode);
-            Debug.WriteLine($"2FA verification response - IsAuth: {authInfo.User?.IsAuth}, Has2Fa: {authInfo.User?.Has2Fa}");
-            Debug.WriteLine($"2FA verification message: {authInfo.Message}");
-            Debug.WriteLine($"2FA verification details: {string.Join(", ", authInfo.Details)}");
-
-            if (authInfo.User?.IsAuth == true)
+            while (!token.IsCancellationRequested)
             {
-                Debug.WriteLine("2FA verification successful");
-                await _storageService.SetAsync(StorageConstants.User, authInfo.User);
-                Is2FaVisible = false; // Скрываем окно 2FA
-                _screen.Router.Navigate.Execute(new OverviewPageViewModel(_screen, authInfo.User, _onClosed));
-                return;
-            }
-
-            Debug.WriteLine("2FA verification failed");
-            if (_screen is { } mainView)
-            {
-                // Если код неверный, показываем ошибку, но оставляем окно 2FA открытым
-                mainView.Manager
-                    .CreateMessage(true, "#D03E3E",
-                        LocalizationService.GetString(ResourceKeysDictionary.InvalidAuthData),
-                        authInfo.Message ?? "Invalid 2FA code")
-                    .Dismiss()
-                    .WithDelay(TimeSpan.FromSeconds(3))
-                    .Queue();
-
-                if (authInfo.Details.Any())
+                try
                 {
-                    Errors = new ObservableCollection<string>(authInfo.Details);
-                }
+                    // Long polling запрос
+                    var response = await httpClient.GetAsync(pollUrl, token);
 
-                // Очищаем поле для ввода кода
-                TwoFactorCode = string.Empty;
+                    var content = await response.Content.ReadAsStringAsync(token);
+
+                    // Десериализация ответа с учетом регистра (case-insensitive)
+                    var pollResult = JsonSerializer.Deserialize<AuthPollResponse>(content, new JsonSerializerOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    });
+
+                    if (pollResult == null)
+                    {
+                        await Task.Delay(1000, token);
+                        continue;
+                    }
+
+                    switch (pollResult.Status)
+                    {
+                        case "pending":
+                            await Task.Delay(500, token);
+                            break;
+
+                        case "success":
+                            // Получаем HWID (Hardware ID), так как метод Auth требует 3 аргумента:
+                            // 1. Логин (UUID)
+                            // 2. Пароль (Токен)
+                            // 3. HWID
+                            var hwid = _systemService.GetHwid();
+
+                            // Проверяем данные перед отправкой (защита от null)
+                            var login = pollResult.Id ?? string.Empty;
+                            var password = pollResult.AccessToken ?? string.Empty;
+
+                            // Метод Auth возвращает кортеж (User, Message, Details)
+                            // Мы извлекаем объект user из первого элемента кортежа
+                            var authResult = await _gmlClientManager.Auth(login, password, hwid);
+                            var user = authResult.User; // Получаем IUser из кортежа
+
+                            var authUser = new AuthUser
+                            {
+                                Name = user.Name,
+                                Uuid = user.Uuid,
+                                AccessToken = user.AccessToken,  // Сессионный токен от GML
+                                IsAuth = true,
+                                ExpiredDate = DateTime.Now.AddDays(30)
+                            };
+
+                            // Сохраняем и входим
+                            await _storageService.SetAsync(StorageConstants.User, authUser);
+
+                            RxApp.MainThreadScheduler.Schedule(async () =>
+                            {
+                                IsWaitingForBrowserAuth = false;
+                                await FinalizeLogin(authUser);
+                            });
+                            return; // Выходим из цикла
+
+                        case "error":
+                            throw new Exception(pollResult.Error ?? "Unknown authentication error");
+
+                        case "expired":
+                            throw new Exception(pollResult.Error ?? "Authentication timed out");
+
+                        default:
+                            await Task.Delay(2000, token);
+                            break;
+                    }
+                }
+                catch (HttpRequestException)
+                {
+                    await Task.Delay(1000, token);
+                }
+                catch (JsonException)
+                {
+                    await Task.Delay(2000, token);
+                }
             }
         }
-        catch (Exception exception)
+        catch (OperationCanceledException)
         {
-            Debug.WriteLine($"2FA verification error: {exception}");
-            if (_screen is { } mainView)
-            {
-                mainView.Manager
-                    .CreateMessage(true, "#D03E3E",
-                        LocalizationService.GetString(ResourceKeysDictionary.InvalidAuthData),
-                        exception.Message)
-                    .Dismiss()
-                    .WithDelay(TimeSpan.FromSeconds(3))
-                    .Queue();
-            }
-
-            Debug.WriteLine(exception);
-            SentrySdk.CaptureException(exception);
+            // Отмена пользователем
+        }
+        catch (Exception ex)
+        {
+            RxApp.MainThreadScheduler.Schedule(() => HandleAuthError(ex));
         }
         finally
         {
-            IsProcessing = false;
+             if (IsWaitingForBrowserAuth)
+             {
+                 RxApp.MainThreadScheduler.Schedule(() =>
+                 {
+                     IsWaitingForBrowserAuth = false;
+                 });
+             }
         }
+    }
+
+    private void HandleAuthError(Exception exception)
+    {
+        IsWaitingForBrowserAuth = false;
+        IsProcessing = false;
+
+        if (_screen is { } mainView)
+        {
+            mainView.Manager
+                .CreateMessage(true, "#D03E3E",
+                    LocalizationService.GetString(ResourceKeysDictionary.InvalidAuthData),
+                    exception.Message)
+                .Dismiss()
+                .WithDelay(TimeSpan.FromSeconds(3))
+                .Queue();
+        }
+
+        Debug.WriteLine(exception);
+        SentrySdk.CaptureException(exception);
+    }
+
+    // Вспомогательный класс для десериализации ответа API
+    private class AuthPollResponse
+    {
+        public string Status { get; set; } = string.Empty;
+
+        [JsonPropertyName("accessToken")]
+        public string? AccessToken { get; set; }
+
+        public string? Id { get; set; }
+        public string? Username { get; set; }
+        public string? Error { get; set; }
     }
 }

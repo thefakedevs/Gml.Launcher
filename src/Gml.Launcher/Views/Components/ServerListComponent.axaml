@@ -1,4 +1,4 @@
-﻿<UserControl xmlns="https://github.com/avaloniaui"
+<UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -34,6 +34,7 @@
                         <Setter Property="Width" Value="40" />
                         <Setter Property="Height" Value="40" />
                         <Setter Property="Padding" Value="0" />
+                        <Setter Property="Margin" Value="0, 5" />
                         <Setter Property="CornerRadius" Value="50" />
                         <Setter Property="Cursor" Value="Hand" />
                     </Style>
@@ -47,8 +48,13 @@
 
                 <ListBox.ItemTemplate>
                     <DataTemplate DataType="profile:ProfileReadDto">
-                        <Image Source="{Binding IconBase64, Converter={converters:Base64ToBitmapConverter}}"
-                               Width="24" />
+                        <Border Width="36"
+                                Height="36"
+                                CornerRadius="50"
+                                ClipToBounds="True">
+                            <Image Source="{Binding IconBase64, Converter={converters:Base64ToBitmapConverter}}"
+                                   Stretch="UniformToFill" />
+                        </Border>
                     </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>

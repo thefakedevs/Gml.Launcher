@@ -41,7 +41,9 @@
 
                 <Grid>
                     <!-- Background -->
-                    <components:BackgroundComponent Classes="Image" Source="/Assets/Images/background.jpg" />
+                    <components:BackgroundComponent Classes="Image" 
+                                                    Source="/Assets/Images/background.jpg"
+                                                    BlurRadius="{DynamicResource BackgroundBlurRadius}" />
 
                     <Rectangle Fill="{DynamicResource BackgroundOverlay}" />
 
