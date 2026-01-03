@@ -118,7 +118,7 @@ public class LoginPageViewModel : PageViewModelBase
         }
     }
 
-    private async Task FinalizeLogin(AuthUser authUser)
+    private async Task FinalizeLogin(AuthLauncherUser authUser)
     {
         // Переход в UI
         _screen.Router.Navigate.Execute(new OverviewPageViewModel(_screen, authUser, _onClosed));
@@ -251,7 +251,7 @@ public class LoginPageViewModel : PageViewModelBase
                             var authResult = await _gmlClientManager.Auth(login, password, hwid);
                             var user = authResult.User; // Получаем IUser из кортежа
 
-                            var authUser = new AuthUser
+                            var authUser = new AuthLauncherUser
                             {
                                 Name = user.Name,
                                 Uuid = user.Uuid,

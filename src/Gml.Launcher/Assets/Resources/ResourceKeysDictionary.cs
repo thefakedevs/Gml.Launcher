@@ -47,6 +47,6 @@ public static class ResourceKeysDictionary
     public const string NewsEmptyContent = "NewsEmptyContent";
     public const string Host = "https://launcher.artembay.ru";
     public const string AuthHost = "https://auth.launcher.artembay.ru";
-    public const string SecondaryHost = "http://localhost:5002"
+    public const string SecondaryHost = "http://localhost:5002";
     public const string FolderName = "SvoLauncher";
 }

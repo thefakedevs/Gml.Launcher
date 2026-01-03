@@ -11,7 +11,7 @@ public class SkinUploadService : ISkinUploadService
     private readonly HttpClient _httpClient;
     private readonly string _baseUrl;
 
-    public SkinUploadService(string baseUrl = ResourceKeysDictionary.Host)
+    public SkinUploadService(string baseUrl = "https://launcher.artembay.ru")
     {
         _httpClient = new HttpClient
         {
