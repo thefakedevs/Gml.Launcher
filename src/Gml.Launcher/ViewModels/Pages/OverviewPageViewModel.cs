@@ -96,11 +96,8 @@ public class OverviewPageViewModel : PageViewModelBase
                            ?? Locator.Current.GetService<ISettingsService>()
                            ?? throw new ServiceNotFoundException(typeof(ISettingsService));
 
-        var skinUploadService = Locator.Current.GetService<ISkinUploadService>()
-                                ?? throw new ServiceNotFoundException(typeof(ISkinUploadService));
-
         GoProfileCommand = ReactiveCommand.CreateFromObservable(
-            () => screen.Router.Navigate.Execute(new ProfilePageViewModel(screen, User, _gmlManager, skinUploadService))
+            () => screen.Router.Navigate.Execute(new ProfilePageViewModel(screen, User, _gmlManager))
         );
 
         GoModsCommand = ReactiveCommand.CreateFromObservable(
