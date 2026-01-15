@@ -328,4 +328,31 @@
   <data name="TwoFactorDescription" xml:space="preserve">
     <value>Пожалуйста, введите код подтверждения из вашего приложения аутентификации</value>
   </data>
+  <data name="ClearAllData" xml:space="preserve">
+    <value>Очистить все данные</value>
+  </data>
+  <data name="ClearAllDataDescription" xml:space="preserve">
+    <value>Вы уверены, что хотите удалить все данные игры? Это действие затронет все профили и ваши настройки. Это действие необратимо. </value>
+  </data>
+  <data name="ClearAllDataTitle" xml:space="preserve">
+    <value>Подтвердить</value>
+  </data>
+  <data name="Confirm" xml:space="preserve">
+    <value>Подтвердить</value>
+  </data>
+  <data name="DataCleared" xml:space="preserve">
+    <value>Все данные игры были успешно удалены</value>
+  </data>
+  <data name="DataClearError" xml:space="preserve">
+    <value>Ошибка при удалении клиентских данных</value>
+  </data>
+  <data name="Clear" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Отменить</value>
+  </data>
+  <data name="DataDialogDescription" xml:space="preserve">
+    <value>Эта кнопка очистит все локальные данные, в том числе ваши настройки</value>
+  </data>
 </root>

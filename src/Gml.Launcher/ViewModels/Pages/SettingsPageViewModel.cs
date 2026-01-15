@@ -1,12 +1,15 @@
 using System;
 using System.Collections.ObjectModel;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Reactive;
 using System.Reactive.Concurrency;
 using System.Reactive.Linq;
+using GamerVII.Notification.Avalonia;
 using Gml.Client;
 using Gml.Client.Interfaces;
+using Gml.Launcher.Assets;
 using Gml.Launcher.Assets.Resources;
 using Gml.Launcher.Core.Services;
 using Gml.Launcher.Models;
@@ -36,6 +39,8 @@ public class SettingsPageViewModel : PageViewModelBase
         MainViewModel = (MainWindowViewModel)screen;
         _settingsService = settingsService;
         _gmlManager = gmlManager;
+
+        ShowClearAllDataConfirmationCommand = ReactiveCommand.Create(ShowClearAllDataConfirmation);
 
         this.WhenAnyValue(
                 x => x.RamValue,
@@ -99,6 +104,8 @@ public class SettingsPageViewModel : PageViewModelBase
     [Reactive] public string? InstallationFolder { get; set; }
     [Reactive] public string? RamValueView { get; set; }
     [Reactive] private SettingsInfo? Settings { get; set; }
+    
+    public ReactiveCommand<Unit, Unit> ShowClearAllDataConfirmationCommand { get; }
 
     public double RamValue
     {
@@ -150,6 +157,55 @@ public class SettingsPageViewModel : PageViewModelBase
 
     [Reactive] public ObservableCollection<Language> AvailableLanguages { get; set; } = [];
     public MainWindowViewModel MainViewModel { get; }
+
+    public void ShowClearAllDataConfirmation()
+    {
+        MainViewModel.Manager
+            .CreateMessage(true, "#993030",
+                LocalizationService.GetString(ResourceKeysDictionary.ClearAllDataTitle),
+                LocalizationService.GetString(ResourceKeysDictionary.ClearAllDataDescription))
+            .HasBadge("WARNING")
+            .Accent("#A54848")
+            .WithButtonsVisibility(true)
+            .WithCloseButtonVisible(true)
+            .Dismiss().WithButton(LocalizationService.GetString(ResourceKeysDictionary.Confirm), _ => ClearAllData())
+            .Dismiss().WithButton(LocalizationService.GetString(ResourceKeysDictionary.Cancel), _ => { })
+            .Queue();
+    }
+
+    private void ClearAllData()
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(InstallationFolder))
+            {
+                ShowError(ResourceKeysDictionary.Error, 
+                    LocalizationService.GetString(ResourceKeysDictionary.DataClearError));
+                return;
+            }
+
+            var gameDataPath = Path.Combine(InstallationFolder, "game data");
+            
+            if (!Directory.Exists(gameDataPath))
+            {
+                ShowError(ResourceKeysDictionary.Error, 
+                    LocalizationService.GetString(ResourceKeysDictionary.DataClearError));
+                return;
+            }
+
+            Directory.Delete(gameDataPath, true);
+            Directory.CreateDirectory(gameDataPath);
+
+            ShowSuccess(ResourceKeysDictionary.Success, 
+                LocalizationService.GetString(ResourceKeysDictionary.DataCleared));
+        }
+        catch (Exception exception)
+        {
+            SentrySdk.CaptureException(exception);
+            ShowError(ResourceKeysDictionary.Error, 
+                LocalizationService.GetString(ResourceKeysDictionary.DataClearError));
+        }
+    }
 
     private void ChangeLanguage(Language? language)
     {

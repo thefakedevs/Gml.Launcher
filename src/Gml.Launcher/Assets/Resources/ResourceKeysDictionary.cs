@@ -45,6 +45,14 @@ public static class ResourceKeysDictionary
     public const string NewsOffline = "NewsOffline";
     public const string NewsEmptyTitle = "NewsEmptyTitle";
     public const string NewsEmptyContent = "NewsEmptyContent";
+    public const string ClearAllData = "ClearAllData";
+    public const string ClearAllDataTitle = "ClearAllDataTitle";
+    public const string ClearAllDataDescription = "ClearAllDataDescription";
+    public const string Confirm = "Confirm";
+    public const string Cancel = "Cancel";
+    public const string DataCleared = "DataCleared";
+    public const string DataClearError = "DataClearError";
+    public const string Success = "Success";
     public const string Host = "https://launcher.artembay.ru";
     public const string AuthHost = "https://auth.launcher.artembay.ru";
     public const string SecondaryHost = "http://localhost:5002";

@@ -13,7 +13,7 @@
              x:Class="Gml.Launcher.Views.Pages.SettingsPageView">
     <Grid>
         <!-- Background -->
-        <components:BackgroundComponent Grid.Column="0" 
+        <components:BackgroundComponent Grid.Column="0"
                                         BlurRadius="{DynamicResource BackgroundBlurRadius}" />
         <Border Padding="20">
             <Grid ColumnDefinitions="350, 30, .6*, 30 0.2*" RowDefinitions="Auto, 30, *">
@@ -28,11 +28,13 @@
                                           Command="{Binding GoBackCommand}" />
                 </Grid>
 
-                <!-- Ram Block -->
-                <components:StackFrameBorder Grid.Row="2"
-                                             Grid.Column="0"
-                                             Spacing="10"
-                                             VerticalAlignment="Top">
+                <!-- Ram Block and Clear Data -->
+                <StackPanel Grid.Row="2"
+                            Grid.Column="0"
+                            Spacing="20">
+
+                    <components:StackFrameBorder Spacing="10"
+                                                 VerticalAlignment="Top">
                     <StackPanel Orientation="Horizontal"
                                 Margin="0, 0, 0, 10"
                                 Spacing="10">
@@ -86,7 +88,45 @@
                         </Grid>
                     </StackPanel>
 
-                </components:StackFrameBorder>
+                    </components:StackFrameBorder>
+
+                    <!-- Clear All Data -->
+                    <components:StackFrameBorder
+                        Spacing="10"
+                        VerticalAlignment="Top">
+
+                        <StackPanel Orientation="Horizontal"
+                                    Margin="0, 0, 0, 10"
+                                    Spacing="10">
+                            <Svg Path="/Assets/Images/folder.svg"
+                                 Width="28"
+                                 Height="28" />
+                            <TextBlock Text="{x:Static lang:Resources.ClearAllData}"
+                                       TextWrapping="Wrap"
+                                       Margin="0"
+                                       Classes="HeadlineText" />
+                        </StackPanel>
+
+                        <TextBlock Text="{x:Static lang:Resources.DataDialogDescription}"
+                                   TextWrapping="Wrap"
+                                   Margin="38, 0, 0, 0"
+                                   LineHeight="25"
+                                   Classes="FormText" />
+
+                        <Border Classes="Separator" Margin="0, 10" />
+
+                        <components:GmlButton Classes="TextIcon Additional"
+                                              Padding="15, 0, 20 ,0"
+                                              IconPath="/Assets/Images/folder.svg"
+                                              IconSize="22"
+                                              HorizontalAlignment="Stretch"
+                                              CornerRadius="10"
+                                              Command="{Binding ShowClearAllDataConfirmationCommand}"
+                                              Text="{x:Static lang:Resources.Clear}" />
+
+                    </components:StackFrameBorder>
+
+                </StackPanel>
 
                 <StackPanel Grid.Row="2"
                             Grid.Column="2"
@@ -203,7 +243,6 @@
                     </ComboBox.ItemTemplate>
 
                 </ComboBox>
-
 
             </Grid>
         </Border>

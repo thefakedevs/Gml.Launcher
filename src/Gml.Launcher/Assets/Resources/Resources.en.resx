@@ -330,4 +330,31 @@ To exit offline mode, make sure that the server is available, and then restart t
   <data name="TwoFactorDescription" xml:space="preserve">
     <value>Please enter the verification code from your authentication app.</value>
   </data>
+  <data name="ClearAllData" xml:space="preserve">
+    <value>Clear all client data</value>
+  </data>
+  <data name="ClearAllDataDescription" xml:space="preserve">
+    <value>Are you sure you want to delete all data? This action will affect all profiles and your settings. This action cannot be undone.</value>
+  </data>
+  <data name="ClearAllDataTitle" xml:space="preserve">
+    <value>Confirm deletion</value>
+  </data>
+  <data name="Confirm" xml:space="preserve">
+    <value>Confirm</value>
+  </data>
+  <data name="DataCleared" xml:space="preserve">
+    <value>All client data has been successfully deleted</value>
+  </data>
+  <data name="DataClearError" xml:space="preserve">
+    <value>Failed to delete client data</value>
+  </data>
+  <data name="Clear" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="DataDialogDescription" xml:space="preserve">
+    <value>This button will delete all local data</value>
+  </data>
 </root>

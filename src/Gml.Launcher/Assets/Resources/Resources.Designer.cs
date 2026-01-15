@@ -692,5 +692,86 @@ namespace Gml.Launcher.Assets.Resources {
                 return ResourceManager.GetString("TwoFactorDescription", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Clear all client data.
+        /// </summary>
+        public static string ClearAllData {
+            get {
+                return ResourceManager.GetString("ClearAllData", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Confirm deletion.
+        /// </summary>
+        public static string ClearAllDataTitle {
+            get {
+                return ResourceManager.GetString("ClearAllDataTitle", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Are you sure you want to delete all data?.
+        /// </summary>
+        public static string ClearAllDataDescription {
+            get {
+                return ResourceManager.GetString("ClearAllDataDescription", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Confirm.
+        /// </summary>
+        public static string Confirm {
+            get {
+                return ResourceManager.GetString("Confirm", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Cancel.
+        /// </summary>
+        public static string Cancel {
+            get {
+                return ResourceManager.GetString("Cancel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на All client data has been successfully deleted.
+        /// </summary>
+        public static string DataCleared {
+            get {
+                return ResourceManager.GetString("DataCleared", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Failed to delete client data.
+        /// </summary>
+        public static string DataClearError {
+            get {
+                return ResourceManager.GetString("DataClearError", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на Clear.
+        /// </summary>
+        public static string Clear {
+            get {
+                return ResourceManager.GetString("Clear", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Ищет локализованную строку, похожую на DataDialogDescription.
+        /// </summary>
+        public static string DataDialogDescription {
+            get {
+                return ResourceManager.GetString("DataDialogDescription", resourceCulture);
+            }
+        }
     }
 }
