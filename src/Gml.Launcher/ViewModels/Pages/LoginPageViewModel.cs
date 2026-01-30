@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.IO;
 using System.Net.Http;
 using System.Reactive.Concurrency;
 using System.Text;
@@ -8,6 +9,7 @@ using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Input;
+using Avalonia.Media.Imaging;
 using GamerVII.Notification.Avalonia;
 using Gml.Client;
 using Gml.Client.Interfaces;
@@ -16,6 +18,7 @@ using Gml.Launcher.Assets;
 using Gml.Launcher.Core.Exceptions;
 using Gml.Launcher.Core.Services;
 using Gml.Launcher.ViewModels.Base;
+using QRCoder;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 using Sentry;
@@ -35,6 +38,9 @@ public class LoginPageViewModel : PageViewModelBase
 
     // Токен отмены для цикла опроса (polling)
     private CancellationTokenSource? _pollingCts;
+
+    // URL для авторизации (для открытия в браузере)
+    private string? _authUrl;
 
     internal LoginPageViewModel(IScreen screen,
         IObservable<bool> onClosed,
@@ -70,11 +76,19 @@ public class LoginPageViewModel : PageViewModelBase
         // Команда отмены входа (кнопка "Назад" или "Отмена" в UI, если есть)
         CancelAuthCommand = ReactiveCommand.Create(CancelPolling);
 
+        // Команда для открытия ссылки в браузере
+        OpenInBrowserCommand = ReactiveCommand.Create(OpenAuthInBrowser);
+
+        // Команда для показа QR-кода
+        ShowQrCodeCommand = ReactiveCommand.CreateFromTask(OnShowQrCode);
+
         RxApp.MainThreadScheduler.Schedule(CheckAuth);
     }
 
     [Reactive] public bool Is2FaVisible { get; set; }
     [Reactive] public bool IsWaitingForBrowserAuth { get; set; }
+    [Reactive] public bool IsShowingQrCode { get; set; }
+    [Reactive] public Bitmap? QrCodeImage { get; set; }
 
     public bool IsProcessing
     {
@@ -92,6 +106,97 @@ public class LoginPageViewModel : PageViewModelBase
 
     public ICommand LoginCommand { get; set; }
     public ICommand CancelAuthCommand { get; set; }
+    public ICommand OpenInBrowserCommand { get; set; }
+    public ICommand ShowQrCodeCommand { get; set; }
+
+    private void OpenAuthInBrowser()
+    {
+        // Возвращаемся на начальный экран (скрываем QR-код)
+        // Отменяем текущий polling
+        _pollingCts?.Cancel();
+        _pollingCts?.Dispose();
+        _pollingCts = null;
+
+        IsShowingQrCode = false;
+        IsWaitingForBrowserAuth = false;
+        IsProcessing = false;
+        QrCodeImage = null;
+        _authUrl = null;
+    }
+
+    private async Task OnShowQrCode(CancellationToken arg)
+    {
+        try
+        {
+            IsProcessing = true;
+
+            var authHost = ResourceKeysDictionary.AuthHost;
+
+            using var httpClient = new HttpClient();
+            // Запрашиваем polling метод
+            var requestBody = new { deliveryMethod = "polling" };
+            var jsonContent = JsonSerializer.Serialize(requestBody);
+            var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
+
+            var prepareUrl = $"{authHost.TrimEnd('/')}/api/auth/prepare";
+            var response = await httpClient.PostAsync(prepareUrl, content, arg);
+            response.EnsureSuccessStatusCode();
+
+            var responseContent = await response.Content.ReadAsStringAsync(arg);
+
+            // 1. Извлекаем deliveryTarget для поллинга
+            string deliveryTarget;
+            try
+            {
+                using var doc = JsonDocument.Parse(responseContent);
+                if (doc.RootElement.TryGetProperty("deliveryTarget", out var targetElement))
+                {
+                    deliveryTarget = targetElement.GetString()
+                                     ?? throw new InvalidOperationException("deliveryTarget is null");
+                }
+                else
+                {
+                    throw new InvalidOperationException("deliveryTarget not found in response");
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception("Failed to parse auth response", ex);
+            }
+
+            // 2. Формируем URL
+            var responseBytes = Encoding.UTF8.GetBytes(responseContent);
+            var base64Encoded = Convert.ToBase64String(responseBytes);
+
+            var authUrl = $"{authHost.TrimEnd('/')}/auth?polling={Uri.EscapeDataString(base64Encoded)}";
+            // Сохраняем URL
+            _authUrl = authUrl;
+
+            // Генерируем QR-код
+            using var qrGenerator = new QRCodeGenerator();
+            var qrCodeData = qrGenerator.CreateQrCode(authUrl, QRCodeGenerator.ECCLevel.Q);
+            using var qrCode = new PngByteQRCode(qrCodeData);
+            var qrCodeBytes = qrCode.GetGraphic(10);
+
+            using var stream = new MemoryStream(qrCodeBytes);
+            QrCodeImage = new Bitmap(stream);
+
+            // 3. Отменяем старый polling и запускаем новый
+            _pollingCts?.Cancel();
+            _pollingCts?.Dispose();
+            _pollingCts = new CancellationTokenSource();
+
+            IsShowingQrCode = true;
+            IsWaitingForBrowserAuth = false;
+            IsProcessing = false;
+
+            _ = PollAuthenticationAsync(deliveryTarget, _pollingCts.Token);
+        }
+        catch (Exception exception)
+        {
+            HandleAuthError(exception);
+        }
+    }
 
     private void DisposeConnections(bool isClosed)
     {
@@ -105,6 +210,7 @@ public class LoginPageViewModel : PageViewModelBase
         _pollingCts?.Dispose();
         _pollingCts = null;
         IsWaitingForBrowserAuth = false;
+        IsShowingQrCode = false;
         IsProcessing = false;
     }
 
@@ -171,8 +277,12 @@ public class LoginPageViewModel : PageViewModelBase
             var base64Encoded = Convert.ToBase64String(responseBytes);
 
             var authUrl = $"{authHost.TrimEnd('/')}/auth?polling={Uri.EscapeDataString(base64Encoded)}";
-            Debug.WriteLine($"Opening auth URL: {authUrl}");
+            Debug.WriteLine($"Auth URL: {authUrl}");
 
+            // Сохраняем URL для открытия в браузере или генерации QR-кода
+            _authUrl = authUrl;
+
+            // Открываем браузер
             Process.Start(new ProcessStartInfo
             {
                 FileName = authUrl,
@@ -180,6 +290,7 @@ public class LoginPageViewModel : PageViewModelBase
             });
 
             IsWaitingForBrowserAuth = true;
+            IsShowingQrCode = false;
             IsProcessing = false;
 
             // 3. Запускаем Long Polling
