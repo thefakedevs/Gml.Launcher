@@ -42,6 +42,12 @@ public class LoginPageViewModel : PageViewModelBase
     // URL для авторизации (для открытия в браузере)
     private string? _authUrl;
 
+    // deliveryTarget для polling
+    private string? _deliveryTarget;
+
+    // Флаг что авторизация подготовлена
+    private bool _isAuthPrepared;
+
     internal LoginPageViewModel(IScreen screen,
         IObservable<bool> onClosed,
         IGmlClientManager? gmlClientManager = null,
@@ -83,6 +89,9 @@ public class LoginPageViewModel : PageViewModelBase
         ShowQrCodeCommand = ReactiveCommand.CreateFromTask(OnShowQrCode);
 
         RxApp.MainThreadScheduler.Schedule(CheckAuth);
+
+        // Подготавливаем авторизацию при загрузке страницы
+        RxApp.MainThreadScheduler.Schedule(PrepareAuthOnLoad);
     }
 
     [Reactive] public bool Is2FaVisible { get; set; }
@@ -121,67 +130,89 @@ public class LoginPageViewModel : PageViewModelBase
         IsWaitingForBrowserAuth = false;
         IsProcessing = false;
         QrCodeImage = null;
+
+        // Перезапускаем подготовку авторизации
+        _isAuthPrepared = false;
         _authUrl = null;
+        _deliveryTarget = null;
+        RxApp.MainThreadScheduler.Schedule(PrepareAuthOnLoad);
     }
 
-    private async Task OnShowQrCode(CancellationToken arg)
+    private async void PrepareAuthOnLoad()
     {
+        if (_isAuthPrepared) return;
+
         try
         {
-            IsProcessing = true;
-
             var authHost = ResourceKeysDictionary.AuthHost;
 
             using var httpClient = new HttpClient();
-            // Запрашиваем polling метод
             var requestBody = new { deliveryMethod = "polling" };
             var jsonContent = JsonSerializer.Serialize(requestBody);
             var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
 
             var prepareUrl = $"{authHost.TrimEnd('/')}/api/auth/prepare";
-            var response = await httpClient.PostAsync(prepareUrl, content, arg);
+            var response = await httpClient.PostAsync(prepareUrl, content);
             response.EnsureSuccessStatusCode();
 
-            var responseContent = await response.Content.ReadAsStringAsync(arg);
+            var responseContent = await response.Content.ReadAsStringAsync();
 
-            // 1. Извлекаем deliveryTarget для поллинга
-            string deliveryTarget;
-            try
+            // Извлекаем deliveryTarget для поллинга
+            using var doc = JsonDocument.Parse(responseContent);
+            if (doc.RootElement.TryGetProperty("deliveryTarget", out var targetElement))
             {
-                using var doc = JsonDocument.Parse(responseContent);
-                if (doc.RootElement.TryGetProperty("deliveryTarget", out var targetElement))
-                {
-                    deliveryTarget = targetElement.GetString()
-                                     ?? throw new InvalidOperationException("deliveryTarget is null");
-                }
-                else
-                {
-                    throw new InvalidOperationException("deliveryTarget not found in response");
-                }
+                _deliveryTarget = targetElement.GetString()
+                                 ?? throw new InvalidOperationException("deliveryTarget is null");
             }
-            catch (Exception ex)
+            else
             {
-                throw new Exception("Failed to parse auth response", ex);
+                throw new InvalidOperationException("deliveryTarget not found in response");
             }
 
-            // 2. Формируем URL
+            // Формируем URL
             var responseBytes = Encoding.UTF8.GetBytes(responseContent);
             var base64Encoded = Convert.ToBase64String(responseBytes);
+            _authUrl = $"{authHost.TrimEnd('/')}/auth?polling={Uri.EscapeDataString(base64Encoded)}";
 
-            var authUrl = $"{authHost.TrimEnd('/')}/auth?polling={Uri.EscapeDataString(base64Encoded)}";
-            // Сохраняем URL
-            _authUrl = authUrl;
-
-            // Генерируем QR-код
+            // Генерируем QR-код заранее
             using var qrGenerator = new QRCodeGenerator();
-            var qrCodeData = qrGenerator.CreateQrCode(authUrl, QRCodeGenerator.ECCLevel.Q);
+            var qrCodeData = qrGenerator.CreateQrCode(_authUrl, QRCodeGenerator.ECCLevel.Q);
             using var qrCode = new PngByteQRCode(qrCodeData);
             var qrCodeBytes = qrCode.GetGraphic(10);
 
             using var stream = new MemoryStream(qrCodeBytes);
             QrCodeImage = new Bitmap(stream);
 
-            // 3. Отменяем старый polling и запускаем новый
+            _isAuthPrepared = true;
+            Debug.WriteLine($"Auth prepared. URL: {_authUrl}");
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Failed to prepare auth: {ex.Message}");
+            // Повторим попытку через 3 секунды
+            await Task.Delay(3000);
+            RxApp.MainThreadScheduler.Schedule(PrepareAuthOnLoad);
+        }
+    }
+
+    private async Task OnShowQrCode(CancellationToken arg)
+    {
+        try
+        {
+            if (!_isAuthPrepared || string.IsNullOrEmpty(_deliveryTarget))
+            {
+                // Авторизация ещё не подготовлена, ждём
+                IsProcessing = true;
+                while (!_isAuthPrepared && !arg.IsCancellationRequested)
+                {
+                    await Task.Delay(100, arg);
+                }
+                IsProcessing = false;
+
+                if (arg.IsCancellationRequested || !_isAuthPrepared) return;
+            }
+
+            // Отменяем старый polling и запускаем новый
             _pollingCts?.Cancel();
             _pollingCts?.Dispose();
             _pollingCts = new CancellationTokenSource();
@@ -190,7 +221,7 @@ public class LoginPageViewModel : PageViewModelBase
             IsWaitingForBrowserAuth = false;
             IsProcessing = false;
 
-            _ = PollAuthenticationAsync(deliveryTarget, _pollingCts.Token);
+            _ = PollAuthenticationAsync(_deliveryTarget!, _pollingCts.Token);
         }
         catch (Exception exception)
         {
@@ -236,56 +267,25 @@ public class LoginPageViewModel : PageViewModelBase
     {
         try
         {
-            IsProcessing = true;
-
-            var authHost = ResourceKeysDictionary.AuthHost;
-
-            using var httpClient = new HttpClient();
-            // Запрашиваем polling метод
-            var requestBody = new { deliveryMethod = "polling" };
-            var jsonContent = JsonSerializer.Serialize(requestBody);
-            var content = new StringContent(jsonContent, Encoding.UTF8, "application/json");
-
-            var prepareUrl = $"{authHost.TrimEnd('/')}/api/auth/prepare";
-            var response = await httpClient.PostAsync(prepareUrl, content, arg);
-            response.EnsureSuccessStatusCode();
-
-            var responseContent = await response.Content.ReadAsStringAsync(arg);
-
-            // 1. Извлекаем deliveryTarget для поллинга
-            string deliveryTarget;
-            try
+            if (!_isAuthPrepared || string.IsNullOrEmpty(_deliveryTarget) || string.IsNullOrEmpty(_authUrl))
             {
-                using var doc = JsonDocument.Parse(responseContent);
-                if (doc.RootElement.TryGetProperty("deliveryTarget", out var targetElement))
+                // Авторизация ещё не подготовлена, ждём
+                IsProcessing = true;
+                while (!_isAuthPrepared && !arg.IsCancellationRequested)
                 {
-                    deliveryTarget = targetElement.GetString()
-                                     ?? throw new InvalidOperationException("deliveryTarget is null");
+                    await Task.Delay(100, arg);
                 }
-                else
-                {
-                    throw new InvalidOperationException("deliveryTarget not found in response");
-                }
-            }
-            catch (Exception ex)
-            {
-                throw new Exception("Failed to parse auth response", ex);
+                IsProcessing = false;
+
+                if (arg.IsCancellationRequested || !_isAuthPrepared) return;
             }
 
-            // 2. Формируем URL для браузера
-            var responseBytes = Encoding.UTF8.GetBytes(responseContent);
-            var base64Encoded = Convert.ToBase64String(responseBytes);
-
-            var authUrl = $"{authHost.TrimEnd('/')}/auth?polling={Uri.EscapeDataString(base64Encoded)}";
-            Debug.WriteLine($"Auth URL: {authUrl}");
-
-            // Сохраняем URL для открытия в браузере или генерации QR-кода
-            _authUrl = authUrl;
+            Debug.WriteLine($"Auth URL: {_authUrl}");
 
             // Открываем браузер
             Process.Start(new ProcessStartInfo
             {
-                FileName = authUrl,
+                FileName = _authUrl,
                 UseShellExecute = true
             });
 
@@ -293,12 +293,12 @@ public class LoginPageViewModel : PageViewModelBase
             IsShowingQrCode = false;
             IsProcessing = false;
 
-            // 3. Запускаем Long Polling
-            CancelPolling();
+            // Запускаем Long Polling
+            _pollingCts?.Cancel();
+            _pollingCts?.Dispose();
             _pollingCts = new CancellationTokenSource();
 
-            _ = PollAuthenticationAsync(deliveryTarget, _pollingCts.Token);
-
+            _ = PollAuthenticationAsync(_deliveryTarget!, _pollingCts.Token);
         }
         catch (Exception exception)
         {
