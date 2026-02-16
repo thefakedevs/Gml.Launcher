@@ -57,14 +57,30 @@ public class AsyncStreamToImageLoader
 
             System.Diagnostics.Debug.WriteLine($"[AsyncStreamToImageLoader] Starting download from: {url}");
 
-            var fileName = new FileInfo(Path.Combine(TempPath, Path.GetFileName(url)));
+            // Извлекаем имя файла из URL без query-параметров для кэширования
+            var uri = new Uri(url);
+            var fileNameFromUrl = Path.GetFileName(uri.AbsolutePath);
+            var fileName = new FileInfo(Path.Combine(TempPath, fileNameFromUrl));
 
             System.Diagnostics.Debug.WriteLine($"[AsyncStreamToImageLoader] Cache file path: {fileName.FullName}");
 
-            if (!fileName.Exists || fileName.Length == 0)
+            // Проверяем возраст кэша - если файл старше 5 минут, перезагружаем
+            var shouldRedownload = !fileName.Exists || 
+                                   fileName.Length == 0 || 
+                                   (DateTime.Now - fileName.LastWriteTime).TotalMinutes > 5;
+
+            if (shouldRedownload)
             {
                 System.Diagnostics.Debug.WriteLine($"[AsyncStreamToImageLoader] Downloading file from server...");
                 using var client = new HttpClient();
+                
+                // Добавляем заголовки для обхода кэша браузера/прокси
+                client.DefaultRequestHeaders.CacheControl = new System.Net.Http.Headers.CacheControlHeaderValue
+                {
+                    NoCache = true,
+                    NoStore = true
+                };
+                client.DefaultRequestHeaders.Add("Pragma", "no-cache");
 
                 var httpResponse = await client.GetAsync(url);
                 System.Diagnostics.Debug.WriteLine($"[AsyncStreamToImageLoader] HTTP Status: {httpResponse.StatusCode}");
@@ -135,7 +151,9 @@ public class AsyncStreamToImageLoader
     {
         var isValidUri = Uri.TryCreate(url, UriKind.Absolute, out var uriResult);
         var isValidScheme = uriResult != null && (uriResult.Scheme == Uri.UriSchemeHttp || uriResult.Scheme == Uri.UriSchemeHttps);
-        var fileName = Path.GetFileName(url);
+        
+        // Извлекаем имя файла из пути URL без query-параметров
+        var fileName = uriResult != null ? Path.GetFileName(uriResult.AbsolutePath) : string.Empty;
         var isValidGuid = !string.IsNullOrEmpty(fileName) && Guid.TryParse(fileName, out _);
 
         System.Diagnostics.Debug.WriteLine($"[AsyncStreamToImageLoader] ValidateUrl: {url}");
