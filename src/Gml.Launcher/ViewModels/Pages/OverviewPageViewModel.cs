@@ -97,7 +97,7 @@ public class OverviewPageViewModel : PageViewModelBase
                            ?? throw new ServiceNotFoundException(typeof(ISettingsService));
 
         GoProfileCommand = ReactiveCommand.CreateFromObservable(
-            () => screen.Router.Navigate.Execute(new ProfilePageViewModel(screen, User, _gmlManager))
+            () => screen.Router.Navigate.Execute(new ProfilePageViewModel(screen, User, _gmlManager, _storageService))
         );
 
         GoModsCommand = ReactiveCommand.CreateFromObservable(
