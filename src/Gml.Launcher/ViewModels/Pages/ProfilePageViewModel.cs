@@ -9,12 +9,14 @@ using Gml.Client;
 using Gml.Client.Interfaces;
 using Gml.Client.Models;
 using Gml.Launcher.Assets;
+using Gml.Launcher.Core.Exceptions;
 using Gml.Launcher.Core.Services;
 using Gml.Launcher.ViewModels.Base;
 using GmlCore.Interfaces;
 using ReactiveUI;
 using ReactiveUI.Fody.Helpers;
 using Sentry;
+using Splat;
 
 namespace Gml.Launcher.ViewModels.Pages;
 
@@ -41,7 +43,7 @@ public class ProfilePageViewModel : PageViewModelBase
         LauncherUser = launcherUser ?? throw new ArgumentNullException(nameof(launcherUser));
         _manager = manager;
         _storageService = storageService 
-            ?? Splat.Locator.Current.GetService<IStorageService>()
+            ?? Locator.Current.GetService<IStorageService>()
             ?? throw new ServiceNotFoundException(typeof(IStorageService));
         
         OpenProfileCommand = ReactiveCommand.Create(OpenProfile);
@@ -143,14 +145,5 @@ public class ProfilePageViewModel : PageViewModelBase
             FileName = profileUrl,
             UseShellExecute = true
         });
-    }
-
-    protected override void Dispose(bool disposing)
-    {
-        if (disposing)
-        {
-            _refreshTimer?.Dispose();
-        }
-        base.Dispose(disposing);
     }
 }
