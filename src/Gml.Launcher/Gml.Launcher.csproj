@@ -114,4 +114,67 @@
       <Generator>PublicResXFileCodeGenerator</Generator>
     </AvaloniaResource>
   </ItemGroup>
+
+  <!-- Create .app bundle after publish when targeting macOS -->
+  <Target Name="CreateMacOsAppBundle"
+          AfterTargets="Publish"
+          Condition="'$(RuntimeIdentifier)' == 'osx-x64' Or '$(RuntimeIdentifier)' == 'osx-arm64'">
+
+    <PropertyGroup>
+      <_AppBundleName>SvoLauncher</_AppBundleName>
+      <_AppBundleDir>$(PublishDir)$(_AppBundleName).app/</_AppBundleDir>
+      <_AppContentsDir>$(_AppBundleDir)Contents/</_AppContentsDir>
+      <_AppMacOsDir>$(_AppContentsDir)MacOS/</_AppMacOsDir>
+      <_AppResourcesDir>$(_AppContentsDir)Resources/</_AppResourcesDir>
+    </PropertyGroup>
+
+    <!-- Create bundle directory structure -->
+    <MakeDir Directories="$(_AppMacOsDir)" />
+    <MakeDir Directories="$(_AppResourcesDir)" />
+
+    <!-- Move published files into MacOS/ -->
+    <ItemGroup>
+      <_PublishedFiles Include="$(PublishDir)**/*"
+                       Exclude="$(PublishDir)$(_AppBundleName).app/**/*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_PublishedFiles)"
+          DestinationFolder="$(_AppMacOsDir)%(RecursiveDir)" />
+
+    <!-- Write Info.plist -->
+    <WriteLinesToFile File="$(_AppContentsDir)Info.plist" Overwrite="true" Lines="
+&lt;?xml version=&quot;1.0&quot; encoding=&quot;UTF-8&quot;?&gt;
+&lt;!DOCTYPE plist PUBLIC &quot;-//Apple//DTD PLIST 1.0//EN&quot; &quot;http://www.apple.com/DTDs/PropertyList-1.0.dtd&quot;&gt;
+&lt;plist version=&quot;1.0&quot;&gt;
+&lt;dict&gt;
+    &lt;key&gt;CFBundleName&lt;/key&gt;
+    &lt;string&gt;SvoLauncher&lt;/string&gt;
+    &lt;key&gt;CFBundleDisplayName&lt;/key&gt;
+    &lt;string&gt;SvoLauncher&lt;/string&gt;
+    &lt;key&gt;CFBundleIdentifier&lt;/key&gt;
+    &lt;string&gt;com.svocraft.svo.launcher&lt;/string&gt;
+    &lt;key&gt;CFBundleVersion&lt;/key&gt;
+    &lt;string&gt;$(AssemblyVersion)&lt;/string&gt;
+    &lt;key&gt;CFBundleShortVersionString&lt;/key&gt;
+    &lt;string&gt;$(AssemblyVersion)&lt;/string&gt;
+    &lt;key&gt;CFBundleExecutable&lt;/key&gt;
+    &lt;string&gt;SvoLauncher&lt;/string&gt;
+    &lt;key&gt;CFBundlePackageType&lt;/key&gt;
+    &lt;string&gt;APPL&lt;/string&gt;
+    &lt;key&gt;CFBundleIconFile&lt;/key&gt;
+    &lt;string&gt;logo&lt;/string&gt;
+    &lt;key&gt;NSHighResolutionCapable&lt;/key&gt;
+    &lt;true/&gt;
+    &lt;key&gt;LSMinimumSystemVersion&lt;/key&gt;
+    &lt;string&gt;10.15&lt;/string&gt;
+&lt;/dict&gt;
+&lt;/plist&gt;" />
+
+    <!-- Mark the binary executable -->
+    <Exec Command="chmod +x &quot;$(_AppMacOsDir)$(AssemblyName)&quot;"
+          Condition="'$(OS)' != 'Windows_NT'" />
+
+    <Message Importance="high"
+             Text="macOS .app bundle created: $(_AppBundleDir)" />
+  </Target>
+
 </Project>

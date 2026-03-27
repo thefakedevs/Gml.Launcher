@@ -1,7 +1,7 @@
 {
     "GeneralSettings": {
         "NetProjectPath": "Gml.Launcher.csproj",
-        "ApplicationName": "GmlLauncher",
+        "ApplicationName": "SvoLauncher",
         "Version": "1.0.0",
         "PackageName": {
             "$type": "msbuild",
@@ -13,7 +13,7 @@
         }
     },
     "LinuxSettings": {
-        "InstallDirName": "gml-launcher",
+        "InstallDirName": "svo-launcher",
         "AppIcon": "Assets/Images/logo.ico",
         "Maintainer": "Recloud LLC",
         "CreateBinSymlink": "True"
@@ -26,7 +26,7 @@
     },
     "MacOsSettings": {
         "CreateBundle": true,
-        "BundleIdentifier": "com.recloud.gml.launcher",
+        "BundleIdentifier": "com.svocraft.svo.launcher",
         "TeamId": "6J85K698XU",
         "BundleCategory": "Games",
         "AppIcon": "Assets/Images/logo.ico",
