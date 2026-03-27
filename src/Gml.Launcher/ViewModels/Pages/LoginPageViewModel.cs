@@ -381,11 +381,67 @@ public class LoginPageViewModel : PageViewModelBase
                             });
                             return; // Выходим из цикла
 
-                        case "error":
-                            throw new Exception(pollResult.Error ?? "Unknown authentication error");
+                                case "error":
+                                {
+                                    var reason = pollResult.Error ?? "Unknown authentication error";
 
-                        case "expired":
-                            throw new Exception(pollResult.Error ?? "Authentication timed out");
+                                    // Обновим ссылку для авторизации и уведомим пользователя
+                                    RxApp.MainThreadScheduler.Schedule(() =>
+                                    {
+                                        // Сброс состояния отображения QR/ожидания
+                                        IsWaitingForBrowserAuth = false;
+                                        IsShowingQrCode = false;
+                                        IsProcessing = false;
+
+                                        if (_screen is { } mainView)
+                                        {
+                                            mainView.Manager
+                                                .CreateMessage(true, "#D03E3E",
+                                                    "Случилась ошибка во время аунтефикации", "Ссылка для входа обновлена\n"+reason)
+                                                .Dismiss()
+                                                .WithDelay(TimeSpan.FromSeconds(4))
+                                                .Queue();
+                                        }
+
+                                        // Сброс подготовленных значений и инициация новой подготовки авторизации
+                                        _isAuthPrepared = false;
+                                        _authUrl = null;
+                                        _deliveryTarget = null;
+                                        RxApp.MainThreadScheduler.Schedule(PrepareAuthOnLoad);
+                                    });
+
+                                    // Завершаем polling — новая ссылка будет подготовлена отдельно
+                                    return;
+                                }
+
+                                case "expired":
+                                {
+                                    var reason = pollResult.Error ?? "Authentication timed out";
+
+                                    RxApp.MainThreadScheduler.Schedule(() =>
+                                    {
+                                        IsWaitingForBrowserAuth = false;
+                                        IsShowingQrCode = false;
+                                        IsProcessing = false;
+
+                                        if (_screen is { } mainView)
+                                        {
+                                            mainView.Manager
+                                                .CreateMessage(true, "#D03E3E",
+                                                    "Авторизация устарела", "Ссылка для входа обновлена\n"+reason)
+                                                .Dismiss()
+                                                .WithDelay(TimeSpan.FromSeconds(4))
+                                                .Queue();
+                                        }
+
+                                        _isAuthPrepared = false;
+                                        _authUrl = null;
+                                        _deliveryTarget = null;
+                                        RxApp.MainThreadScheduler.Schedule(PrepareAuthOnLoad);
+                                    });
+
+                                    return;
+                                }
 
                         default:
                             await Task.Delay(2000, token);
@@ -412,13 +468,10 @@ public class LoginPageViewModel : PageViewModelBase
         }
         finally
         {
-             if (IsWaitingForBrowserAuth)
-             {
-                 RxApp.MainThreadScheduler.Schedule(() =>
-                 {
-                     IsWaitingForBrowserAuth = false;
-                 });
-             }
+            if (IsWaitingForBrowserAuth)
+            {
+                RxApp.MainThreadScheduler.Schedule(() => { IsWaitingForBrowserAuth = false; });
+            }
         }
     }
 
