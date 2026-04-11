@@ -53,8 +53,8 @@ public static class ResourceKeysDictionary
     public const string DataCleared = "DataCleared";
     public const string DataClearError = "DataClearError";
     public const string Success = "Success";
-    public const string Host = "https://launcher.artembay.ru";
-    public const string AuthHost = "https://auth.launcher.artembay.ru";
+    public const string Host = "https://launcher.svocraft.xyz";
+    public const string AuthHost = "https://svocraft.xyz";
     public const string SecondaryHost = "http://localhost:5002";
     public const string FolderName = "SvoLauncher";
 }
