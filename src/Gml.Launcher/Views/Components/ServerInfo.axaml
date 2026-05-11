@@ -10,9 +10,9 @@
 
     <Style Selector="controls|ServerInfo">
 
-        <Setter Property="Spacing" Value="20" />
-        <Setter Property="FontSize" Value="60" />
-        <Setter Property="MaxWidth" Value="500" />
+        <Setter Property="Spacing" Value="18" />
+        <Setter Property="FontSize" Value="64" />
+        <Setter Property="MaxWidth" Value="620" />
         <Setter Property="Foreground" Value="{DynamicResource HeadlineColor}" />
         <Setter Property="FontWeight" Value="Black" />
 
@@ -23,8 +23,8 @@
                             HorizontalAlignment="Left">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <controls:BadgeComponent Text="{TemplateBinding Status}"
-                                                 FontSize="14"
-                                                 FontWeight="Medium" />
+                                                 FontSize="12"
+                                                 FontWeight="ExtraBold" />
                         <!--<controls:BadgeComponent Text="{TemplateBinding Property=GameVersion}" -->
                         <!--                         FontSize="14" -->
                         <!--                         FontWeight="Medium" /> -->
@@ -38,17 +38,18 @@
                     <TextBlock Text="{TemplateBinding ProfileName}"
                                Foreground="{TemplateBinding Foreground}"
                                TextWrapping="Wrap"
-                               FontFamily="Segoe UI"
+                               FontFamily="Manrope"
                                FontWeight="Black"
+                               LineHeight="64"
                                FontSize="{TemplateBinding FontSize}" />
 
                     <TextBlock Text="{TemplateBinding ProfileDescription}"
                                Foreground="{DynamicResource ContentColor}"
-                               FontWeight="Medium"
+                               FontWeight="Bold"
                                LineHeight="25"
                                MaxWidth="{TemplateBinding MaxWidth}"
                                TextWrapping="Wrap"
-                               FontSize="14" />
+                               FontSize="15" />
 
                     <!-- <TextBlock Text="{TemplateBinding CreateDate}" -->
                     <!--            Foreground="{DynamicResource ContentColor}" -->

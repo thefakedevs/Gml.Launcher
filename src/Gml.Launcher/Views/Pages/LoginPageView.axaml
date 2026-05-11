@@ -20,13 +20,29 @@
 
         <components:StackFrameBorder VerticalAlignment="Center"
                                      HorizontalAlignment="Center"
-                                     Width="380"
-                                     Spacing="20">
+                                     Width="430"
+                                     Spacing="18">
 
             <StackPanel Classes="MarginBottom">
 
                 <components:LogoComponent Classes="TextLogo"
                                           HorizontalAlignment="Center" />
+            </StackPanel>
+
+            <StackPanel Spacing="8">
+                <TextBlock Text="ЗАЙДИ В БОЙ"
+                           Foreground="{DynamicResource HeadlineColor}"
+                           FontWeight="Black"
+                           FontSize="34"
+                           TextAlignment="Center"
+                           HorizontalAlignment="Center" />
+                <TextBlock Text="Авторизуйтесь через Discord и запускайте SvoCraft без лишней настройки."
+                           Foreground="{DynamicResource ContentColor}"
+                           FontWeight="Bold"
+                           FontSize="14"
+                           TextWrapping="Wrap"
+                           TextAlignment="Center"
+                           HorizontalAlignment="Center" />
             </StackPanel>
 
             <Border Classes="Separator" />

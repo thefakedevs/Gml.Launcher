@@ -15,6 +15,8 @@
                                         Source="/Assets/Images/background.jpg"
                                         BlurRadius="{DynamicResource BackgroundBlurRadius}" />
         <Rectangle Fill="{DynamicResource BackgroundOverlay}" />
+        <Rectangle Fill="{DynamicResource BackgroundVignette}" />
+        <components:VhsOverlay />
 
         <Border Padding="20">
             <Grid RowDefinitions="Auto, 30, *">

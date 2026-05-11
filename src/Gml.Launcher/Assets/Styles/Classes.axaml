@@ -15,7 +15,7 @@
 
     <Style Selector="TextBlock.FormText">
         <Setter Property="Foreground" Value="{DynamicResource ContentColor}" />
-        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontWeight" Value="Medium" />
         <Setter Property="Margin" Value="0, 0, 0, 8" />
     </Style>
 
@@ -40,9 +40,9 @@
 
     <Style Selector="TextBlock.HeadlineText">
         <Setter Property="Margin" Value="0, 0, 0, 8" />
-        <Setter Property="Foreground" Value="{DynamicResource HeadlineColor}" />
-        <Setter Property="FontWeight" Value="Bold" />
-        <Setter Property="FontSize" Value="22" />
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryColor}" />
+        <Setter Property="FontWeight" Value="ExtraBold" />
+        <Setter Property="FontSize" Value="18" />
     </Style>
 
     <Style Selector="TextBox.FormBox">
@@ -51,7 +51,7 @@
         <Setter Property="Background" Value="{DynamicResource FormBackgroundColor}" />
         <Setter Property="BorderBrush" Value="{DynamicResource FormBorderColor}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="CornerRadius" Value="0" />
         <Setter Property="Padding" Value="15" />
     </Style>
     <Style Selector="TextBox.FormBox:pointerover /template/  Border#PART_BorderElement">
@@ -83,7 +83,7 @@
         <Setter Property="BorderBrush" Value="{DynamicResource FrameBackgroundBorderColor}" />
         <Setter Property="Foreground" Value="{DynamicResource ContentColor}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="20" />
+        <Setter Property="CornerRadius" Value="0" />
         <Setter Property="Padding" Value="20, 15, 5, 15" />
         <Setter Property="FontWeight" Value="Medium" />
     </Style>

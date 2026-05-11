@@ -22,7 +22,7 @@
     <Style Selector="controls|GmlButton">
 
         <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderThickness" Value="0" />
         <Setter Property="BorderBrush" Value="Transparent" />
 
     </Style>
@@ -30,7 +30,7 @@
 
     <Style Selector="controls|GmlButton.Icon">
 
-        <Setter Property="CornerRadius" Value="50" />
+        <Setter Property="CornerRadius" Value="0" />
         <Setter Property="Height" Value="50" />
         <Setter Property="Padding" Value="0" />
         <Setter Property="Width" Value="50" />
@@ -41,12 +41,20 @@
                         BorderBrush="{TemplateBinding BorderBrush}"
                         CommandParameter="{TemplateBinding CommandParameter}"
                         BorderThickness="{TemplateBinding BorderThickness}"
+                        Opacity="{TemplateBinding Opacity}"
                         Padding="{TemplateBinding Padding}"
                         IsDefault="{TemplateBinding IsDefault}"
                         Command="{TemplateBinding Command}"
                         CornerRadius="{TemplateBinding CornerRadius}"
                         Width="{TemplateBinding Width}"
                         Height="{TemplateBinding Height}">
+                    <Button.Transitions>
+                        <Transitions>
+                            <BrushTransition Property="Background" Duration="0:0:0.15" />
+                            <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+                            <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+                        </Transitions>
+                    </Button.Transitions>
                     <Svg Path="{TemplateBinding IconPath}"
                          Width="{TemplateBinding IconSize}"
                          Height="{TemplateBinding IconSize}" />
@@ -56,10 +64,10 @@
     </Style>
     <Style Selector="controls|GmlButton.TextIcon">
 
-        <Setter Property="CornerRadius" Value="50" />
+        <Setter Property="CornerRadius" Value="0" />
         <Setter Property="Height" Value="50" />
         <Setter Property="FontWeight" Value="Bold" />
-        <Setter Property="Padding" Value="10, 0, 20, 0" />
+        <Setter Property="Padding" Value="16, 0, 20, 0" />
 
         <Setter Property="Template">
             <ControlTemplate>
@@ -71,9 +79,17 @@
                         IsDefault="{TemplateBinding IsDefault}"
                         BorderBrush="{TemplateBinding BorderBrush}"
                         BorderThickness="{TemplateBinding BorderThickness}"
+                        Opacity="{TemplateBinding Opacity}"
                         CornerRadius="{TemplateBinding CornerRadius}"
                         Width="{TemplateBinding Width}"
                         Height="{TemplateBinding Height}">
+                    <Button.Transitions>
+                        <Transitions>
+                            <BrushTransition Property="Background" Duration="0:0:0.15" />
+                            <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+                            <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+                        </Transitions>
+                    </Button.Transitions>
 
                     <StackPanel Orientation="Horizontal"
                                 Spacing="{TemplateBinding Spacing}">
@@ -83,7 +99,13 @@
                         <TextBlock Text="{TemplateBinding Text}"
                                    VerticalAlignment="Center"
                                    FontWeight="{TemplateBinding FontWeight}"
-                                   Foreground="{DynamicResource HeadlineColor}" />
+                                   Foreground="{DynamicResource HeadlineColor}">
+                            <TextBlock.Transitions>
+                                <Transitions>
+                                    <BrushTransition Property="Foreground" Duration="0:0:0.15" />
+                                </Transitions>
+                            </TextBlock.Transitions>
+                        </TextBlock>
                     </StackPanel>
                 </Button>
             </ControlTemplate>
@@ -92,7 +114,7 @@
 
     <Style Selector="controls|GmlButton.Text">
 
-        <Setter Property="CornerRadius" Value="50" />
+        <Setter Property="CornerRadius" Value="0" />
         <Setter Property="Height" Value="50" />
         <Setter Property="FontWeight" Value="Bold" />
         <Setter Property="Padding" Value="20, 0, 20 0" />
@@ -107,48 +129,94 @@
                         IsDefault="{TemplateBinding IsDefault}"
                         BorderBrush="{TemplateBinding BorderBrush}"
                         BorderThickness="{TemplateBinding BorderThickness}"
+                        Opacity="{TemplateBinding Opacity}"
                         CornerRadius="{TemplateBinding CornerRadius}"
                         Width="{TemplateBinding Width}"
                         Height="{TemplateBinding Height}">
+                    <Button.Transitions>
+                        <Transitions>
+                            <BrushTransition Property="Background" Duration="0:0:0.15" />
+                            <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+                            <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+                        </Transitions>
+                    </Button.Transitions>
                     <TextBlock Text="{TemplateBinding Text}"
                                VerticalAlignment="Center"
                                FontWeight="{TemplateBinding FontWeight}"
-                               Foreground="{DynamicResource HeadlineColor}" />
+                               Foreground="{DynamicResource HeadlineColor}">
+                        <TextBlock.Transitions>
+                            <Transitions>
+                                <BrushTransition Property="Foreground" Duration="0:0:0.15" />
+                            </Transitions>
+                        </TextBlock.Transitions>
+                    </TextBlock>
                 </Button>
             </ControlTemplate>
         </Setter>
     </Style>
 
     <Style Selector="controls|GmlButton.Secondary">
-        <Setter Property="Background" Value="{StaticResource SecondaryColor}" />
+        <Setter Property="Background" Value="{DynamicResource SecondaryColor}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
     </Style>
 
-    <Style Selector="controls|GmlButton.Secondary:pointerover /template/ Button /template/ ContentPresenter">
-        <Setter Property="Background" Value="{StaticResource SecondaryColorHover}" />
+    <Style Selector="controls|GmlButton.Secondary:pointerover /template/ Button">
+        <Setter Property="Background" Value="{DynamicResource SecondaryColorHover}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+
+    <Style Selector="controls|GmlButton.Secondary:pointerover">
+        <Setter Property="Opacity" Value="0.92" />
     </Style>
 
     <Style Selector="controls|GmlButton.Additional">
-        <Setter Property="Background" Value="{StaticResource FormBackgroundColor}" />
-        <Setter Property="BorderBrush" Value="{StaticResource FormBorderColor}" />
-        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Background" Value="{DynamicResource FormBackgroundColor}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
     </Style>
 
-    <Style Selector="controls|GmlButton.Additional:pointerover /template/ Button /template/ ContentPresenter">
-        <Setter Property="Background" Value="{StaticResource FormBackgroundHoverColor}" />
-        <Setter Property="BorderBrush" Value="{StaticResource FormBorderHoverColor}" />
+    <Style Selector="controls|GmlButton.Additional:pointerover /template/ Button">
+        <Setter Property="Background" Value="{DynamicResource FormBackgroundHoverColor}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+
+    <Style Selector="controls|GmlButton.Additional:pointerover">
+        <Setter Property="Opacity" Value="0.94" />
     </Style>
 
     <Style Selector="controls|GmlButton.Primary">
-        <Setter Property="Background" Value="{StaticResource PrimaryColor}" />
+        <Setter Property="Background" Value="{DynamicResource PrimaryColor}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
     </Style>
 
-    <Style Selector="controls|GmlButton.Primary:pointerover /template/ Button /template/ ContentPresenter">
-        <Setter Property="Background" Value="{StaticResource PrimaryColorHover}" />
+    <Style Selector="controls|GmlButton.Primary /template/ TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource BackgroundColor}" />
     </Style>
 
-    <Style Selector="controls|GmlButton.Primary:disabled /template/ Button /template/ ContentPresenter">
-        <Setter Property="Background" Value="{StaticResource FormBackgroundHoverColor}" />
-        <Setter Property="BorderBrush" Value="{StaticResource FormBorderHoverColor}" />
+    <Style Selector="controls|GmlButton.Primary:pointerover /template/ Button">
+        <Setter Property="Background" Value="{DynamicResource PrimaryColorHover}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+
+    <Style Selector="controls|GmlButton.Primary:pointerover">
+        <Setter Property="Opacity" Value="0.96" />
+    </Style>
+
+    <Style Selector="controls|GmlButton.Primary:disabled /template/ Button">
+        <Setter Property="Background" Value="{DynamicResource FormBackgroundHoverColor}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+
+    <Style Selector="controls|GmlButton.Secondary /template/ TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryAccentTextColor}" />
+    </Style>
+
+    <Style Selector="controls|GmlButton.Secondary:pointerover /template/ TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource HeadlineColor}" />
+    </Style>
+
+    <Style Selector="controls|GmlButton.Additional:pointerover /template/ TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource PrimaryColor}" />
     </Style>
 
 </Styles>

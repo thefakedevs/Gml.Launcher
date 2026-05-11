@@ -9,12 +9,12 @@
 
     <Style Selector="controls|StackFrameBorder">
 
-        <Setter Property="Background" Value="{StaticResource FrameBackgroundColor}" />
-        <Setter Property="BorderBrush" Value="{StaticResource FrameBackgroundBorderColor}" />
+        <Setter Property="Background" Value="{DynamicResource FrameBackgroundColor}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource FrameBackgroundBorderColor}" />
         <Setter Property="BorderThickness" Value="1" />
-        <Setter Property="CornerRadius" Value="20" />
-        <Setter Property="Padding" Value="30" />
-        <Setter Property="Spacing" Value="30" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="Padding" Value="24" />
+        <Setter Property="Spacing" Value="24" />
 
         <Setter Property="ItemsPanel">
             <ItemsPanelTemplate>
@@ -24,15 +24,32 @@
 
         <Setter Property="Template">
             <ControlTemplate>
-                <Border Background="{TemplateBinding Background}"
-                        BorderBrush="{TemplateBinding BorderBrush}"
-                        BorderThickness="{TemplateBinding BorderThickness}"
-                        Width="{TemplateBinding Width}"
-                        CornerRadius="{TemplateBinding CornerRadius}"
-                        Padding="{TemplateBinding Padding}">
-                    <ItemsPresenter />
-                </Border>
+                <Panel>
+                    <Border Name="PART_Border"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            Width="{TemplateBinding Width}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Padding="{TemplateBinding Padding}">
+                        <Border.Transitions>
+                            <Transitions>
+                                <BrushTransition Property="Background" Duration="0:0:0.15" />
+                                <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+                            </Transitions>
+                        </Border.Transitions>
+                        <ItemsPresenter />
+                    </Border>
+                    <Border Height="2"
+                            IsHitTestVisible="False"
+                            VerticalAlignment="Top"
+                            Background="{DynamicResource PrimaryColor}" />
+                </Panel>
             </ControlTemplate>
         </Setter>
+    </Style>
+
+    <Style Selector="controls|StackFrameBorder:pointerover /template/ Border#PART_Border">
+        <Setter Property="BorderBrush" Value="#40F7A41D" />
     </Style>
 </Styles>

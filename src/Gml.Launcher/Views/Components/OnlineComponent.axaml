@@ -18,7 +18,7 @@
     <Style Selector="controls|OnlineComponent">
 
         <Setter Property="Background" Value="{DynamicResource FrameBackgroundColor}" />
-        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="CornerRadius" Value="0" />
         <Setter Property="VerticalAlignment" Value="Top" />
 
         <Setter Property="Template">
@@ -26,7 +26,9 @@
                 <!-- Component Border -->
                 <Border Background="{TemplateBinding Background}"
                         Padding="10, 8, 15, 8"
-                        CornerRadius="12"
+                        BorderBrush="{DynamicResource FrameBackgroundBorderColor}"
+                        BorderThickness="1"
+                        CornerRadius="0"
                         VerticalAlignment="{TemplateBinding VerticalAlignment}"
                         HorizontalAlignment="Left">
                     <Grid ColumnDefinitions="Auto, 10, Auto">
@@ -36,7 +38,7 @@
                                 VerticalAlignment="Center"
                                 HorizontalAlignment="Center"
                                 Padding="12"
-                                CornerRadius="{TemplateBinding CornerRadius}">
+                                CornerRadius="0">
                             <Svg Path="/Assets/Images/users.svg" Width="18" />
                         </Border>
 

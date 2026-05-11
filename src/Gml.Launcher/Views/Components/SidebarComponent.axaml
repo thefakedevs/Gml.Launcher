@@ -16,16 +16,19 @@
         <Setter Property="Template">
             <ControlTemplate>
 
-                <Border Padding="0, 20">
+                <Border Padding="6, 18"
+                        Background="{DynamicResource FrameBackgroundColor}"
+                        BorderBrush="{DynamicResource FrameBackgroundBorderColor}"
+                        BorderThickness="0, 0, 1, 0">
                     <Grid RowDefinitions="Auto, 80, *, 80, Auto"
-                          Width="80">
+                          Width="56">
 
                         <controls:GmlButton Classes="Icon Secondary"
                                             Command="{TemplateBinding ProfileCommand}"
-                                            Width="60"
-                                            Height="60"
+                                            Width="44"
+                                            Height="44"
                                             IconPath="/Assets/Images/profile.svg"
-                                            IconSize="22" />
+                                            IconSize="20" />
 
                         <StackPanel Grid.Row="2"
                                     Spacing="10"
@@ -38,11 +41,11 @@
                         <controls:GmlButton Grid.Row="4"
                                             Classes="Icon Secondary"
                                             Command="{TemplateBinding LogoutCommand}"
-                                            Width="60"
-                                            Height="60"
+                                            Width="44"
+                                            Height="44"
                                             IsEnabled="{TemplateBinding IsBackendInactive}"
                                             IconPath="/Assets/Images/logout.svg"
-                                            IconSize="20" />
+                                            IconSize="18" />
 
                     </Grid>
                 </Border>

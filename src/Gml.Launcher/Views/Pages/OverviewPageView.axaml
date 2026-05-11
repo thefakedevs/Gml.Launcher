@@ -27,9 +27,14 @@
                    Grid.ColumnSpan="2"
                    Opacity=".5"
                    Fill="{DynamicResource BackgroundOverlay}" />
+        <Rectangle Grid.Column="0"
+                   Grid.ColumnSpan="2"
+                   Fill="{DynamicResource BackgroundVignette}" />
+        <components:VhsOverlay Grid.Column="0"
+                               Grid.ColumnSpan="2" />
 
         <!-- Content -->
-        <Border Grid.Column="1" Padding="25">
+        <Border Grid.Column="1" Padding="34, 26, 32, 24">
 
             <Grid ColumnDefinitions="Auto, 30, *"
                   RowDefinitions="60, 30, *, 30, Auto">

@@ -14,11 +14,17 @@
         <!-- Set Defaults -->
         <Setter Property="Template">
             <ControlTemplate>
-                <TextBlock Text="SVOlauncher"
-                           VerticalAlignment="Center"
-                           FontSize="26"
-                           FontWeight="Bold"
-                           Foreground="{StaticResource HeadlineColor}" />
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Border Width="4"
+                            Height="20"
+                            VerticalAlignment="Center"
+                            Background="{DynamicResource PrimaryColor}" />
+                    <TextBlock Text="SVOCRAFT"
+                               VerticalAlignment="Center"
+                               FontSize="15"
+                               FontWeight="ExtraBold"
+                               Foreground="{DynamicResource PrimaryColor}" />
+                </StackPanel>
             </ControlTemplate>
         </Setter>
     </Style>
@@ -28,12 +34,16 @@
         <Setter Property="Template">
             <ControlTemplate>
                 <StackPanel Orientation="Horizontal"
-                            Spacing="15">
-                    <TextBlock Text="SVOlauncher"
+                            Spacing="10">
+                    <Border Width="4"
+                            Height="24"
+                            VerticalAlignment="Center"
+                            Background="{DynamicResource PrimaryColor}" />
+                    <TextBlock Text="SVOCRAFT"
                                VerticalAlignment="Center"
-                               FontSize="26"
-                               FontWeight="Bold"
-                               Foreground="{StaticResource HeadlineColor}" />
+                               FontSize="20"
+                               FontWeight="ExtraBold"
+                               Foreground="{DynamicResource PrimaryColor}" />
                 </StackPanel>
             </ControlTemplate>
         </Setter>

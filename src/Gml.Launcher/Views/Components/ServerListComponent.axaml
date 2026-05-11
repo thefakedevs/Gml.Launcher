@@ -13,8 +13,10 @@
             HorizontalAlignment="Center"
             ClipToBounds="True"
             MaxHeight="350"
-            Padding="5"
-            CornerRadius="50">
+            Padding="4"
+            BorderBrush="{DynamicResource FrameBackgroundBorderColor}"
+            BorderThickness="1"
+            CornerRadius="0">
 
         <Grid>
             <components:LoadingControl
@@ -31,26 +33,36 @@
 
                 <ListBox.Styles>
                     <Style Selector="ListBoxItem">
-                        <Setter Property="Width" Value="40" />
-                        <Setter Property="Height" Value="40" />
+                        <Setter Property="Width" Value="34" />
+                        <Setter Property="Height" Value="34" />
                         <Setter Property="Padding" Value="0" />
                         <Setter Property="Margin" Value="0, 5" />
-                        <Setter Property="CornerRadius" Value="50" />
+                        <Setter Property="CornerRadius" Value="0" />
                         <Setter Property="Cursor" Value="Hand" />
                     </Style>
+                    <Style Selector="ListBoxItem /template/ ContentPresenter">
+                        <Setter Property="Transitions">
+                            <Transitions>
+                                <BrushTransition Property="Background" Duration="0:0:0.15" />
+                                <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+                            </Transitions>
+                        </Setter>
+                    </Style>
                     <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter">
-                        <Setter Property="Background" Value="{StaticResource SecondaryColorHover}" />
+                        <Setter Property="Background" Value="{DynamicResource SecondaryColorHover}" />
+                        <Setter Property="Opacity" Value="0.92" />
                     </Style>
                     <Style Selector="ListBoxItem:selected /template/ ContentPresenter">
-                        <Setter Property="Background" Value="{StaticResource PrimaryColor}" />
+                        <Setter Property="Background" Value="{DynamicResource PrimaryColor}" />
+                        <Setter Property="Opacity" Value="1" />
                     </Style>
                 </ListBox.Styles>
 
                 <ListBox.ItemTemplate>
                     <DataTemplate DataType="profile:ProfileReadDto">
-                        <Border Width="36"
-                                Height="36"
-                                CornerRadius="50"
+                        <Border Width="30"
+                                Height="30"
+                                CornerRadius="0"
                                 ClipToBounds="True">
                             <Image Source="{Binding IconBase64, Converter={converters:Base64ToBitmapConverter}}"
                                    Stretch="UniformToFill" />

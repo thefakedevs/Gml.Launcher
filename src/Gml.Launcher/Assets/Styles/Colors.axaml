@@ -1,31 +1,35 @@
 ﻿<ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <SolidColorBrush x:Key="PrimaryColor">#1D5CFB</SolidColorBrush>
-    <SolidColorBrush x:Key="PrimaryColorHover">#1C4DC8</SolidColorBrush>
-    <SolidColorBrush x:Key="PrimaryTransparentColor">#101412</SolidColorBrush>
+    <SolidColorBrush x:Key="PrimaryColor">#F7A41D</SolidColorBrush>
+    <SolidColorBrush x:Key="PrimaryColorHover">#DD9116</SolidColorBrush>
+    <SolidColorBrush x:Key="PrimaryTransparentColor">#26F7A41D</SolidColorBrush>
 
-    <SolidColorBrush x:Key="HeadlineColor">#FFFFFF</SolidColorBrush>
-    <SolidColorBrush x:Key="ContentColor">#969696</SolidColorBrush>
+    <SolidColorBrush x:Key="SecondaryAccentColor">#223FFF</SolidColorBrush>
+    <SolidColorBrush x:Key="SecondaryAccentHoverColor">#213AD9</SolidColorBrush>
+    <SolidColorBrush x:Key="SecondaryAccentTextColor">#8EA4FF</SolidColorBrush>
 
-    <SolidColorBrush x:Key="BackgroundColor">#0E0E0E</SolidColorBrush>
+    <SolidColorBrush x:Key="HeadlineColor">#EAFFFFFF</SolidColorBrush>
+    <SolidColorBrush x:Key="ContentColor">#8CFFFFFF</SolidColorBrush>
 
-    <SolidColorBrush x:Key="FrameBackgroundColor">#111111</SolidColorBrush>
-    <SolidColorBrush x:Key="FrameBackgroundBorderColor">#2E2E2E</SolidColorBrush>
+    <SolidColorBrush x:Key="BackgroundColor">#121212</SolidColorBrush>
 
-    <SolidColorBrush x:Key="SecondaryColor">#060B0D</SolidColorBrush>
-    <SolidColorBrush x:Key="SecondaryColorHover">#131719</SolidColorBrush>
+    <SolidColorBrush x:Key="FrameBackgroundColor">#D919191C</SolidColorBrush>
+    <SolidColorBrush x:Key="FrameBackgroundBorderColor">#14FFFFFF</SolidColorBrush>
 
-    <SolidColorBrush x:Key="FormBackgroundColor">#151515</SolidColorBrush>
-    <SolidColorBrush x:Key="FormBackgroundHoverColor">#1C1C1C</SolidColorBrush>
-    <SolidColorBrush x:Key="FormBorderColor">#212121</SolidColorBrush>
-    <SolidColorBrush x:Key="FormBorderHoverColor">#2C2C2C</SolidColorBrush>
+    <SolidColorBrush x:Key="SecondaryColor">#59000000</SolidColorBrush>
+    <SolidColorBrush x:Key="SecondaryColorHover">#213AD9</SolidColorBrush>
+
+    <SolidColorBrush x:Key="FormBackgroundColor">#59000000</SolidColorBrush>
+    <SolidColorBrush x:Key="FormBackgroundHoverColor">#14F7A41D</SolidColorBrush>
+    <SolidColorBrush x:Key="FormBorderColor">#14FFFFFF</SolidColorBrush>
+    <SolidColorBrush x:Key="FormBorderHoverColor">#73F7A41D</SolidColorBrush>
 
 
-    <SolidColorBrush x:Key="BadgeBorder">#20FFFFFF</SolidColorBrush>
+    <SolidColorBrush x:Key="BadgeBorder">#73F7A41D</SolidColorBrush>
 
     <!-- Background Settings -->
-    <x:Double x:Key="BackgroundBlurRadius">3</x:Double>
+    <x:Double x:Key="BackgroundBlurRadius">1</x:Double>
 
     <LinearGradientBrush x:Key="ProfileLinearGradient" StartPoint="0%, 0%" EndPoint="0%, 100%" Opacity=".3">
         <LinearGradientBrush.GradientStops>
@@ -42,11 +46,19 @@
         </LinearGradientBrush.GradientStops>
     </LinearGradientBrush>
 
-    <LinearGradientBrush x:Key="BackgroundOverlay" StartPoint="50%, -80%" EndPoint="50%, 100%" Opacity=".5">
+    <LinearGradientBrush x:Key="BackgroundOverlay" StartPoint="0%, 50%" EndPoint="100%, 50%" Opacity=".95">
         <LinearGradientBrush.GradientStops>
-            <GradientStop Offset="0" Color="Transparent" />
-            <GradientStop Offset="0.3" Color="#0E0E0E" />
-            <GradientStop Offset="1" Color="#0E0E0E" />
+            <GradientStop Offset="0" Color="#EE121212" />
+            <GradientStop Offset="0.46" Color="#A6121212" />
+            <GradientStop Offset="1" Color="#66121212" />
+        </LinearGradientBrush.GradientStops>
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="BackgroundVignette" StartPoint="50%, 0%" EndPoint="50%, 100%" Opacity=".9">
+        <LinearGradientBrush.GradientStops>
+            <GradientStop Offset="0" Color="#33121212" />
+            <GradientStop Offset="0.72" Color="#77121212" />
+            <GradientStop Offset="1" Color="#EE121212" />
         </LinearGradientBrush.GradientStops>
     </LinearGradientBrush>
 

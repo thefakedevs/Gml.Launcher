@@ -27,13 +27,13 @@
         Title="SvoLauncher">
 
     <Grid>
-        <Border CornerRadius="5" ClipToBounds="True">
+        <Border CornerRadius="0" ClipToBounds="True">
             <Panel>
                 <ExperimentalAcrylicBorder IsHitTestVisible="False">
                     <ExperimentalAcrylicBorder.Material>
                         <ExperimentalAcrylicMaterial
                             BackgroundSource="Digger"
-                            MaterialOpacity="0.85"
+                            MaterialOpacity="0.94"
                             TintColor="Black"
                             TintOpacity=".9" />
                     </ExperimentalAcrylicBorder.Material>
@@ -46,6 +46,8 @@
                                                     BlurRadius="{DynamicResource BackgroundBlurRadius}" />
 
                     <Rectangle Fill="{DynamicResource BackgroundOverlay}" />
+                    <Rectangle Fill="{DynamicResource BackgroundVignette}" />
+                    <components:VhsOverlay />
 
 
                     <!-- Content -->

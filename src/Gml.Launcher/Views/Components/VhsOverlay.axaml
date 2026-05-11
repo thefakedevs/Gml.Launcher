@@ -1,0 +1,407 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Gml.Launcher.Views.Components">
+    <Design.PreviewWith>
+        <Border Width="1000" Height="600" Background="{StaticResource BackgroundColor}">
+            <controls:VhsOverlay />
+        </Border>
+    </Design.PreviewWith>
+
+    <Style Selector="controls|VhsOverlay">
+        <Setter Property="IsHitTestVisible" Value="False" />
+        <Setter Property="Opacity" Value="0.48" />
+        <Style.Animations>
+            <Animation Duration="0:0:3.2" IterationCount="INFINITE">
+                <KeyFrame Cue="0%">
+                    <Setter Property="Opacity" Value="0.48" />
+                </KeyFrame>
+                <KeyFrame Cue="8%">
+                    <Setter Property="Opacity" Value="0.42" />
+                </KeyFrame>
+                <KeyFrame Cue="14%">
+                    <Setter Property="Opacity" Value="0.54" />
+                </KeyFrame>
+                <KeyFrame Cue="53%">
+                    <Setter Property="Opacity" Value="0.38" />
+                </KeyFrame>
+                <KeyFrame Cue="55%">
+                    <Setter Property="Opacity" Value="0.5" />
+                </KeyFrame>
+                <KeyFrame Cue="90%">
+                    <Setter Property="Opacity" Value="0.56" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="Opacity" Value="0.48" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel ClipToBounds="True">
+                    <Viewbox Stretch="Fill">
+                        <Canvas Width="1000" Height="600">
+                            <Rectangle Width="1000" Height="600" Fill="#06000000" />
+
+                            <Canvas Classes="VhsJitter">
+                                <Canvas.RenderTransform>
+                                    <TranslateTransform />
+                                </Canvas.RenderTransform>
+
+                                <Canvas Classes="VhsScanlines">
+                                    <Canvas.RenderTransform>
+                                        <TranslateTransform />
+                                    </Canvas.RenderTransform>
+
+                                    <Rectangle Canvas.Top="-8" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="-4" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="0" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="4" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="8" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="12" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="16" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="20" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="24" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="28" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="32" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="36" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="40" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="44" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="48" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="52" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="56" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="60" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="64" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="68" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="72" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="76" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="80" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="84" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="88" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="92" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="96" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="100" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="104" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="108" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="112" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="116" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="120" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="124" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="128" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="132" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="136" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="140" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="144" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="148" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="152" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="156" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="160" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="164" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="168" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="172" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="176" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="180" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="184" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="188" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="192" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="196" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="200" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="204" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="208" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="212" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="216" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="220" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="224" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="228" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="232" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="236" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="240" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="244" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="248" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="252" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="256" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="260" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="264" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="268" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="272" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="276" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="280" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="284" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="288" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="292" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="296" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="300" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="304" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="308" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="312" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="316" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="320" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="324" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="328" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="332" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="336" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="340" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="344" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="348" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="352" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="356" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="360" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="364" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="368" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="372" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="376" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="380" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="384" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="388" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="392" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="396" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="400" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="404" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="408" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="412" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="416" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="420" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="424" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="428" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="432" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="436" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="440" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="444" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="448" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="452" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="456" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="460" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="464" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="468" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="472" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="476" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="480" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="484" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="488" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="492" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="496" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="500" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="504" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="508" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="512" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="516" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="520" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="524" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="528" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="532" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="536" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="540" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="544" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="548" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="552" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="556" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="560" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="564" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="568" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="572" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="576" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="580" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="584" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="588" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                    <Rectangle Canvas.Top="592" Width="1000" Height="1" Fill="#22000000" />
+                                    <Rectangle Canvas.Top="596" Width="1000" Height="1" Fill="#12FFFFFF" />
+                                    <Rectangle Canvas.Top="600" Width="1000" Height="1" Fill="#18000000" />
+                                    <Rectangle Canvas.Top="604" Width="1000" Height="1" Fill="#16FFFFFF" />
+                                </Canvas>
+
+                                <Rectangle Classes="VhsBand"
+                                           Canvas.Top="-140"
+                                           Canvas.Left="-50"
+                                           Width="1100"
+                                           Height="120"
+                                           Opacity="0.34">
+                                    <Rectangle.RenderTransform>
+                                        <TranslateTransform />
+                                    </Rectangle.RenderTransform>
+                                    <Rectangle.Fill>
+                                        <LinearGradientBrush StartPoint="0%, 0%" EndPoint="0%, 100%">
+                                            <GradientStop Offset="0" Color="Transparent" />
+                                            <GradientStop Offset="0.42" Color="#18FFFFFF" />
+                                            <GradientStop Offset="0.5" Color="#28FFFFFF" />
+                                            <GradientStop Offset="0.58" Color="#18FFFFFF" />
+                                            <GradientStop Offset="1" Color="Transparent" />
+                                        </LinearGradientBrush>
+                                    </Rectangle.Fill>
+                                </Rectangle>
+
+                                <Rectangle Classes="VhsChromaticA"
+                                           Canvas.Top="118"
+                                           Canvas.Left="-12"
+                                           Width="1040"
+                                           Height="3"
+                                           Fill="#30F7A41D">
+                                    <Rectangle.RenderTransform>
+                                        <TranslateTransform />
+                                    </Rectangle.RenderTransform>
+                                </Rectangle>
+                                <Rectangle Classes="VhsChromaticB"
+                                           Canvas.Top="121"
+                                           Canvas.Left="18"
+                                           Width="980"
+                                           Height="1"
+                                           Fill="#30223FFF">
+                                    <Rectangle.RenderTransform>
+                                        <TranslateTransform />
+                                    </Rectangle.RenderTransform>
+                                </Rectangle>
+                                <Rectangle Classes="VhsChromaticB"
+                                           Canvas.Top="314"
+                                           Canvas.Left="36"
+                                           Width="940"
+                                           Height="2"
+                                           Fill="#2C8EA4FF">
+                                    <Rectangle.RenderTransform>
+                                        <TranslateTransform />
+                                    </Rectangle.RenderTransform>
+                                </Rectangle>
+                                <Rectangle Classes="VhsDropout"
+                                           Canvas.Top="420"
+                                           Canvas.Left="-28"
+                                           Width="1080"
+                                           Height="4"
+                                           Fill="#24000000" />
+                                <Rectangle Canvas.Left="120" Width="2" Height="600" Fill="#08F7A41D" />
+                                <Rectangle Canvas.Left="124" Width="1" Height="600" Fill="#10223FFF" />
+                                <Rectangle Canvas.Left="808" Width="1" Height="600" Fill="#10FFFFFF" />
+                            </Canvas>
+                        </Canvas>
+                    </Viewbox>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+    </Style>
+
+    <Style Selector="Canvas.VhsJitter">
+        <Style.Animations>
+            <Animation Duration="0:0:4.5" IterationCount="INFINITE">
+                <KeyFrame Cue="0%">
+                    <Setter Property="TranslateTransform.X" Value="0" />
+                    <Setter Property="TranslateTransform.Y" Value="0" />
+                </KeyFrame>
+                <KeyFrame Cue="10%">
+                    <Setter Property="TranslateTransform.X" Value="0.7" />
+                    <Setter Property="TranslateTransform.Y" Value="-0.4" />
+                </KeyFrame>
+                <KeyFrame Cue="20%">
+                    <Setter Property="TranslateTransform.X" Value="-0.5" />
+                    <Setter Property="TranslateTransform.Y" Value="0.3" />
+                </KeyFrame>
+                <KeyFrame Cue="30%">
+                    <Setter Property="TranslateTransform.X" Value="0.4" />
+                    <Setter Property="TranslateTransform.Y" Value="0.5" />
+                </KeyFrame>
+                <KeyFrame Cue="40%">
+                    <Setter Property="TranslateTransform.X" Value="-0.7" />
+                    <Setter Property="TranslateTransform.Y" Value="-0.2" />
+                </KeyFrame>
+                <KeyFrame Cue="70%">
+                    <Setter Property="TranslateTransform.X" Value="0.6" />
+                    <Setter Property="TranslateTransform.Y" Value="-0.3" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="TranslateTransform.X" Value="0" />
+                    <Setter Property="TranslateTransform.Y" Value="0" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+
+    <Style Selector="Canvas.VhsScanlines">
+        <Style.Animations>
+            <Animation Duration="0:0:4.8" IterationCount="INFINITE">
+                <KeyFrame Cue="0%">
+                    <Setter Property="TranslateTransform.Y" Value="0" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="TranslateTransform.Y" Value="8" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+
+    <Style Selector="Rectangle.VhsBand">
+        <Style.Animations>
+            <Animation Duration="0:0:11" IterationCount="INFINITE">
+                <KeyFrame Cue="0%">
+                    <Setter Property="TranslateTransform.Y" Value="0" />
+                    <Setter Property="Opacity" Value="0" />
+                </KeyFrame>
+                <KeyFrame Cue="10%">
+                    <Setter Property="Opacity" Value="0.16" />
+                </KeyFrame>
+                <KeyFrame Cue="50%">
+                    <Setter Property="TranslateTransform.Y" Value="420" />
+                    <Setter Property="Opacity" Value="0.34" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="TranslateTransform.Y" Value="860" />
+                    <Setter Property="Opacity" Value="0" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+
+    <Style Selector="Rectangle.VhsChromaticA">
+        <Style.Animations>
+            <Animation Duration="0:0:2.8" IterationCount="INFINITE">
+                <KeyFrame Cue="0%">
+                    <Setter Property="TranslateTransform.X" Value="0" />
+                </KeyFrame>
+                <KeyFrame Cue="35%">
+                    <Setter Property="TranslateTransform.X" Value="3" />
+                </KeyFrame>
+                <KeyFrame Cue="36%">
+                    <Setter Property="TranslateTransform.X" Value="-2" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="TranslateTransform.X" Value="0" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+
+    <Style Selector="Rectangle.VhsChromaticB">
+        <Style.Animations>
+            <Animation Duration="0:0:3.4" IterationCount="INFINITE">
+                <KeyFrame Cue="0%">
+                    <Setter Property="TranslateTransform.X" Value="0" />
+                </KeyFrame>
+                <KeyFrame Cue="45%">
+                    <Setter Property="TranslateTransform.X" Value="-3" />
+                </KeyFrame>
+                <KeyFrame Cue="46%">
+                    <Setter Property="TranslateTransform.X" Value="2" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="TranslateTransform.X" Value="0" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+
+    <Style Selector="Rectangle.VhsDropout">
+        <Style.Animations>
+            <Animation Duration="0:0:5.6" IterationCount="INFINITE">
+                <KeyFrame Cue="0%">
+                    <Setter Property="Opacity" Value="0" />
+                </KeyFrame>
+                <KeyFrame Cue="52%">
+                    <Setter Property="Opacity" Value="0" />
+                </KeyFrame>
+                <KeyFrame Cue="54%">
+                    <Setter Property="Opacity" Value="1" />
+                </KeyFrame>
+                <KeyFrame Cue="56%">
+                    <Setter Property="Opacity" Value="0.2" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="Opacity" Value="0" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+</Styles>
