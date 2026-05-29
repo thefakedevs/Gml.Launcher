@@ -165,6 +165,11 @@
         <Setter Property="BorderBrush" Value="Transparent" />
     </Style>
 
+    <Style Selector="controls|GmlButton.Secondary:pointerover /template/ Button /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource SecondaryColorHover}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+
     <Style Selector="controls|GmlButton.Secondary:pointerover">
         <Setter Property="Opacity" Value="0.92" />
     </Style>
@@ -176,6 +181,11 @@
     </Style>
 
     <Style Selector="controls|GmlButton.Additional:pointerover /template/ Button">
+        <Setter Property="Background" Value="{DynamicResource FormBackgroundHoverColor}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+
+    <Style Selector="controls|GmlButton.Additional:pointerover /template/ Button /template/ ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource FormBackgroundHoverColor}" />
         <Setter Property="BorderBrush" Value="Transparent" />
     </Style>
@@ -198,11 +208,21 @@
         <Setter Property="BorderBrush" Value="Transparent" />
     </Style>
 
+    <Style Selector="controls|GmlButton.Primary:pointerover /template/ Button /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource PrimaryColorHover}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+
     <Style Selector="controls|GmlButton.Primary:pointerover">
         <Setter Property="Opacity" Value="0.96" />
     </Style>
 
     <Style Selector="controls|GmlButton.Primary:disabled /template/ Button">
+        <Setter Property="Background" Value="{DynamicResource FormBackgroundHoverColor}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+
+    <Style Selector="controls|GmlButton.Primary:disabled /template/ Button /template/ ContentPresenter">
         <Setter Property="Background" Value="{DynamicResource FormBackgroundHoverColor}" />
         <Setter Property="BorderBrush" Value="Transparent" />
     </Style>

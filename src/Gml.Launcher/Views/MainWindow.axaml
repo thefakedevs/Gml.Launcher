@@ -41,11 +41,10 @@
 
                 <Grid>
                     <!-- Background -->
-                    <components:BackgroundComponent Classes="Image" 
+                    <components:BackgroundComponent Classes="Image"
                                                     Source="/Assets/Images/background.jpg"
                                                     BlurRadius="{DynamicResource BackgroundBlurRadius}" />
 
-                    <Rectangle Fill="{DynamicResource BackgroundOverlay}" />
                     <Rectangle Fill="{DynamicResource BackgroundVignette}" />
                     <components:VhsOverlay />
 

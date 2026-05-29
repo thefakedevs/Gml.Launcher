@@ -18,7 +18,7 @@
     <SolidColorBrush x:Key="FrameBackgroundBorderColor">#14FFFFFF</SolidColorBrush>
 
     <SolidColorBrush x:Key="SecondaryColor">#59000000</SolidColorBrush>
-    <SolidColorBrush x:Key="SecondaryColorHover">#213AD9</SolidColorBrush>
+    <SolidColorBrush x:Key="SecondaryColorHover">#14F7A41D</SolidColorBrush>
 
     <SolidColorBrush x:Key="FormBackgroundColor">#59000000</SolidColorBrush>
     <SolidColorBrush x:Key="FormBackgroundHoverColor">#14F7A41D</SolidColorBrush>
