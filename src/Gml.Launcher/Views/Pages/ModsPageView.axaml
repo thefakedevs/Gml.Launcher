@@ -12,7 +12,7 @@
     <Grid>
         <!-- Background -->
         <components:BackgroundComponent Classes="Image" 
-                                        Source="/Assets/Images/background.jpg"
+                                        Source="/Assets/Images/background_new.png"
                                         BlurRadius="{DynamicResource BackgroundBlurRadius}" />
         <Rectangle Fill="{DynamicResource BackgroundOverlay}" />
 
