@@ -70,14 +70,39 @@
             </TextBlock>
 
             <!-- Текст ожидания авторизации в браузере -->
-            <TextBlock Text="Продолжите авторизацию в браузере"
-                       HorizontalAlignment="Center"
-                       TextAlignment="Center"
-                       TextWrapping="Wrap"
-                       IsVisible="{Binding IsWaitingForBrowserAuth}"
-                       Foreground="#FFFFFF"
-                       FontSize="14"
-                       Margin="0, 10, 0, 0" />
+            <StackPanel IsVisible="{Binding IsWaitingForBrowserAuth}"
+                        Margin="0,-8,0,0">
+                <TextBlock Text="Продолжите авторизацию в браузере"
+                           HorizontalAlignment="Center"
+                           TextAlignment="Center"
+                           TextWrapping="Wrap"
+                           Foreground="#FFFFFF"
+                           FontSize="14" />
+
+                <StackPanel Margin="0,18,0,0"
+                            Spacing="12">
+                    <TextBlock Text="Не открылся браузер?"
+                               HorizontalAlignment="Center"
+                               TextAlignment="Center"
+                               Foreground="#AAAAAA"
+                               FontSize="12" />
+
+                    <Grid ColumnDefinitions="*, 10, Auto">
+                        <TextBox Grid.Column="0"
+                                 Classes="FormBox"
+                                 IsReadOnly="True"
+                                 Text="{Binding AuthUrl}"
+                                 ToolTip.Tip="{Binding AuthUrl}" />
+
+                        <components:GmlButton Grid.Column="2"
+                                              Classes="Text Additional"
+                                              Height="42"
+                                              Padding="14,0"
+                                              Text="Копировать"
+                                              Click="OnCopyAuthUrlClick" />
+                    </Grid>
+                </StackPanel>
+            </StackPanel>
 
             <!-- QR-код и ссылки для авторизации -->
             <StackPanel IsVisible="{Binding IsShowingQrCode}"

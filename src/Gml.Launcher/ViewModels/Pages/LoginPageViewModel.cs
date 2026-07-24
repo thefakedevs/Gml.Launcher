@@ -99,6 +99,12 @@ public class LoginPageViewModel : PageViewModelBase
     [Reactive] public bool IsShowingQrCode { get; set; }
     [Reactive] public Bitmap? QrCodeImage { get; set; }
 
+    public string? AuthUrl
+    {
+        get => _authUrl;
+        private set => this.RaiseAndSetIfChanged(ref _authUrl, value);
+    }
+
     public bool IsProcessing
     {
         get => _isProcessing;
@@ -118,6 +124,12 @@ public class LoginPageViewModel : PageViewModelBase
     public ICommand OpenInBrowserCommand { get; set; }
     public ICommand ShowQrCodeCommand { get; set; }
 
+    public void NotifyAuthUrlCopied()
+    {
+        ShowSuccess(ResourceKeysDictionary.Success,
+            "Ссылка для авторизации скопирована в буфер обмена");
+    }
+
     private void OpenAuthInBrowser()
     {
         // Возвращаемся на начальный экран (скрываем QR-код)
@@ -133,7 +145,7 @@ public class LoginPageViewModel : PageViewModelBase
 
         // Перезапускаем подготовку авторизации
         _isAuthPrepared = false;
-        _authUrl = null;
+        AuthUrl = null;
         _deliveryTarget = null;
         RxApp.MainThreadScheduler.Schedule(PrepareAuthOnLoad);
     }
@@ -172,11 +184,12 @@ public class LoginPageViewModel : PageViewModelBase
             // Формируем URL
             var responseBytes = Encoding.UTF8.GetBytes(responseContent);
             var base64Encoded = Convert.ToBase64String(responseBytes);
-            _authUrl = $"{authHost.TrimEnd('/')}/auth?polling={Uri.EscapeDataString(base64Encoded)}";
+            var authUrl = $"{authHost.TrimEnd('/')}/auth?polling={Uri.EscapeDataString(base64Encoded)}";
+            AuthUrl = authUrl;
 
             // Генерируем QR-код заранее
             using var qrGenerator = new QRCodeGenerator();
-            var qrCodeData = qrGenerator.CreateQrCode(_authUrl, QRCodeGenerator.ECCLevel.Q);
+            var qrCodeData = qrGenerator.CreateQrCode(authUrl, QRCodeGenerator.ECCLevel.Q);
             using var qrCode = new PngByteQRCode(qrCodeData);
             var qrCodeBytes = qrCode.GetGraphic(10);
 
@@ -405,7 +418,7 @@ public class LoginPageViewModel : PageViewModelBase
 
                                         // Сброс подготовленных значений и инициация новой подготовки авторизации
                                         _isAuthPrepared = false;
-                                        _authUrl = null;
+                                        AuthUrl = null;
                                         _deliveryTarget = null;
                                         RxApp.MainThreadScheduler.Schedule(PrepareAuthOnLoad);
                                     });
@@ -435,7 +448,7 @@ public class LoginPageViewModel : PageViewModelBase
                                         }
 
                                         _isAuthPrepared = false;
-                                        _authUrl = null;
+                                        AuthUrl = null;
                                         _deliveryTarget = null;
                                         RxApp.MainThreadScheduler.Schedule(PrepareAuthOnLoad);
                                     });

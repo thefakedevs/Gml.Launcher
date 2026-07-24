@@ -1,4 +1,5 @@
 ﻿using System.Windows.Input;
+using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Markup.Xaml;
 using Avalonia.ReactiveUI;
@@ -34,6 +35,21 @@ public partial class LoginPageView : ReactiveUserControl<LoginPageViewModel>
             {
                 command.Execute(null);
             }
+        }
+    }
+
+    private async void OnCopyAuthUrlClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (DataContext is not LoginPageViewModel { AuthUrl: { Length: > 0 } authUrl } viewModel)
+        {
+            return;
+        }
+
+        var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
+        if (clipboard is not null)
+        {
+            await clipboard.SetTextAsync(authUrl);
+            viewModel.NotifyAuthUrlCopied();
         }
     }
 }
