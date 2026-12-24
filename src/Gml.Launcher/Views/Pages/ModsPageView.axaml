@@ -12,6 +12,7 @@
     <Grid>
         <!-- Background -->
         <components:BackgroundComponent Classes="Image" 
+                                        IsVisible="{DynamicResource ShowRegularBackground}"
                                         Source="/Assets/Images/background_new.png"
                                         BlurRadius="{DynamicResource BackgroundBlurRadius}" />
         <Rectangle Fill="{DynamicResource BackgroundOverlay}" />

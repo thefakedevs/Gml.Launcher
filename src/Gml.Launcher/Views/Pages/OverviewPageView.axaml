@@ -19,6 +19,7 @@
 
         <!-- Background -->
         <components:BackgroundComponent Grid.Column="0"
+                                        IsVisible="{DynamicResource ShowRegularBackground}"
                                         Grid.ColumnSpan="2"
                                         BlurRadius="{DynamicResource BackgroundBlurRadius}"
                                         converters:AsyncStreamToImageLoader.Source="{Binding ListViewModel.SelectedProfile.Background}" />
