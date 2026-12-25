@@ -35,7 +35,12 @@
                         <!--                          FontSize="14" -->
                         <!--                          FontWeight="Medium" /> -->
                     </StackPanel>
-                    <TextBlock Text="{TemplateBinding ProfileName}"
+                    <controls:LogoComponent Name="BrandTitle"
+                                            Width="308" Height="44"
+                                            HorizontalAlignment="Left"
+                                            Margin="0,18,0,16" />
+                    <TextBlock Name="ProfileTitle"
+                               Text="{TemplateBinding ProfileName}"
                                Foreground="{TemplateBinding Foreground}"
                                TextWrapping="Wrap"
                                FontFamily="Segoe UI"
@@ -84,5 +89,16 @@
                 </StackPanel>
             </ControlTemplate>
         </Setter>
+    </Style>
+
+    <!-- Preserve the regular text title for other profiles. -->
+    <Style Selector="controls|ServerInfo /template/ controls|LogoComponent#BrandTitle">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="controls|ServerInfo[ProfileName=SvoCraft] /template/ controls|LogoComponent#BrandTitle">
+        <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="controls|ServerInfo[ProfileName=SvoCraft] /template/ TextBlock#ProfileTitle">
+        <Setter Property="IsVisible" Value="False" />
     </Style>
 </Styles>

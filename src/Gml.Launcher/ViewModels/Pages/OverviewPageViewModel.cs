@@ -337,7 +337,7 @@ public class OverviewPageViewModel : PageViewModelBase
         if (!_backendChecker.IsOffline)
         {
             await _gmlManager.UpdateDiscordRpcState(
-                $"{LocalizationService.GetString(ResourceKeysDictionary.PlayDRpcText)} \"{ListViewModel.SelectedProfile!.Name}\"");
+                $"{LocalizationService.GetString(ResourceKeysDictionary.PlayDRpcText)} \"{ListViewModel.SelectedProfile!.DisplayName}\"");
         }
 
         var settings = await _storageService.GetAsync<SettingsInfo>(StorageConstants.Settings) ?? SettingsInfo.Default;

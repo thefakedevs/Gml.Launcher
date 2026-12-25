@@ -7,8 +7,9 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <ApplicationIcon>Assets\Images\logo.ico</ApplicationIcon>
-    <AssemblyVersion>2025.3.3</AssemblyVersion>
-    <FileVersion>2025.3.3</FileVersion>
+    <Version>2025.3.7</Version>
+    <AssemblyVersion>2025.3.7.0</AssemblyVersion>
+    <FileVersion>2025.3.7.0</FileVersion>
     <License>Apache-2.0</License>
     <RuntimeIdentifiers>win-x86;win-x64;win-arm64;linux-x64;osx-x64;osx-arm64;linux-musl-x64;linux-musl-arm64;linux-arm64;linux-arm</RuntimeIdentifiers>
     <PublishSingleFile>true</PublishSingleFile>
@@ -17,7 +18,7 @@
     <Authors>Artem baechka</Authors>
     <PackageProjectUrl>https://discord.com/invite/KSJFAbQhRh</PackageProjectUrl>
     <Company>Artem baechka</Company>
-    <Product>Launcher</Product>
+    <Product>SvoLauncher</Product>
     <PackageId>SvoLauncher</PackageId>
   </PropertyGroup>
 
