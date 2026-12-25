@@ -42,10 +42,15 @@
                 <Grid>
                     <!-- Background -->
                     <components:BackgroundComponent Classes="Image" 
+                                                    IsVisible="{DynamicResource ShowRegularBackground}"
                                                     Source="/Assets/Images/background_new.png"
+                                                    BlurRadius="{DynamicResource BackgroundBlurRadius}" />
+                    <components:BackgroundComponent IsVisible="{DynamicResource ShowWinterBackground}"
+                                                    Source="/Assets/Images/winter.png"
                                                     BlurRadius="{DynamicResource BackgroundBlurRadius}" />
 
                     <Rectangle Fill="{DynamicResource BackgroundOverlay}" />
+                    <components:Snowfall x:Name="Snow" IsHitTestVisible="False" ClipToBounds="True" />
 
 
                     <!-- Content -->
