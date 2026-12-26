@@ -38,6 +38,7 @@
                 <components:OnlineComponent
                     Grid.Row="0"
                     Grid.Column="0"
+                    IsVisible="{Binding ListViewModel.HasSelectedItem}"
                     Online="{Binding ListViewModel.SelectedProfile.Servers,
                     Converter={converters:SumServersOnlineConverter}}"
                     VerticalAlignment="Center" />
@@ -131,6 +132,22 @@
 
             </Grid>
 
+        </Border>
+
+        <Border Grid.ColumnSpan="2"
+                IsVisible="{Binding !ListViewModel.ShowList, FallbackValue=False}"
+                IsHitTestVisible="False"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Background="#CC111111"
+                CornerRadius="12"
+                Padding="24, 16"
+                MaxWidth="640">
+            <TextBlock Classes="HeadlineText"
+                       Text="{Binding ListViewModel.StatusMessage}"
+                       TextAlignment="Center"
+                       TextWrapping="Wrap"
+                       Margin="0" />
         </Border>
 
         <!-- Sidebar -->

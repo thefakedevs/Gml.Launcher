@@ -159,6 +159,12 @@
   <data name="Cabinet" xml:space="preserve">
     <value>Profile</value>
   </data>
+  <data name="NoAvailableProfiles" xml:space="preserve">
+    <value>No profiles are available right now</value>
+  </data>
+  <data name="ProfilesLoadFailed" xml:space="preserve">
+    <value>Unable to load profiles</value>
+  </data>
   <data name="ProfileNotConfigured" xml:space="preserve">
     <value>Profile not configured</value>
   </data>

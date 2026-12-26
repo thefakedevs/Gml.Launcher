@@ -9,7 +9,8 @@
              x:DataType="vm:ListViewModel"
              mc:Ignorable="d" d:DesignWidth="80" d:DesignHeight="350"
              x:Class="Gml.Launcher.Views.Components.ServerListComponent">
-    <Border Background="{StaticResource SecondaryColor}"
+    <Border IsVisible="{Binding ShowList, FallbackValue=False}"
+            Background="{StaticResource SecondaryColor}"
             HorizontalAlignment="Center"
             ClipToBounds="True"
             MaxHeight="350"
@@ -21,7 +22,7 @@
                 Background="Transparent"
                 Margin="8"
                 Size="22"
-                IsVisible="{Binding IsNotLoaded}" />
+                IsVisible="{Binding IsLoading}" />
 
             <ListBox ItemsSource="{Binding Profiles}"
                      IsVisible="{Binding HasItems}"

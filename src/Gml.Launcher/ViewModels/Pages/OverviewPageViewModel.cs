@@ -20,9 +20,7 @@ using ReactiveUI.Fody.Helpers;
 using Sentry;
 using Splat;
 using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
@@ -57,6 +55,7 @@ public class OverviewPageViewModel : PageViewModelBase
     private readonly IBackendChecker _backendChecker;
     private readonly ISettingsService _settingsService;
     private readonly IDisposable? _speedSubscription;
+    private int _profileRequest;
 
     internal OverviewPageViewModel(IScreen screen,
         ILauncherUser user,
@@ -125,7 +124,9 @@ public class OverviewPageViewModel : PageViewModelBase
                 LoadingPercentage = percentage;
         });
 
-        _gmlManager.ProfilesChanges.Subscribe(LoadProfilesAsync);
+        _gmlManager.ProfilesChanges
+            .ObserveOn(RxApp.MainThreadScheduler)
+            .Subscribe(LoadProfilesAsync);
 
         _closeEvent ??= onClosed.Subscribe(KillGameProcess);
         _profileNameChanged ??= ListViewModel.ProfileChanged.Subscribe(OnProfileChanged);
@@ -183,7 +184,14 @@ public class OverviewPageViewModel : PageViewModelBase
 
     private async void LoadProfilesAsync(bool eventInfo)
     {
-        await LoadProfiles();
+        try
+        {
+            await LoadProfiles();
+        }
+        catch (Exception exception)
+        {
+            SentrySdk.CaptureException(exception);
+        }
     }
 
     private void OnProfileChanged(ProfileReadDto? profile)
@@ -348,6 +356,7 @@ public class OverviewPageViewModel : PageViewModelBase
 
     private async Task<ResponseMessage<ProfileReadInfoDto?>?> GetProfileInfo(CancellationToken cancellationToken)
     {
+        var selectedProfile = ListViewModel.SelectedProfile ?? throw new ProfileNotLoadedException();
         UpdateProgress(
             LocalizationService.GetString(ResourceKeysDictionary.Updating),
             LocalizationService.GetString(ResourceKeysDictionary.UpdatingDescription),
@@ -356,15 +365,15 @@ public class OverviewPageViewModel : PageViewModelBase
         if (!_backendChecker.IsOffline)
         {
             await _gmlManager.UpdateDiscordRpcState(
-                $"{LocalizationService.GetString(ResourceKeysDictionary.PlayDRpcText)} \"{ListViewModel.SelectedProfile!.DisplayName}\"");
+                $"{LocalizationService.GetString(ResourceKeysDictionary.PlayDRpcText)} \"{selectedProfile.DisplayName}\"");
         }
 
         var settings = await _storageService.GetAsync<SettingsInfo>(StorageConstants.Settings) ?? SettingsInfo.Default;
 
         var localProfile = new ProfileCreateInfoDto
         {
-            ProfileName = ListViewModel.SelectedProfile!.Name,
-            RamSize = CalculateRecommendedRam(settings),
+            ProfileName = selectedProfile.Name,
+            RamSize = CalculateRecommendedRam(settings, selectedProfile),
             IsFullScreen = settings.FullScreen,
             OsType = ((int)_systemService.GetOsType()).ToString(),
             OsArchitecture = _systemService.GetOsArchitecture(),
@@ -390,14 +399,14 @@ public class OverviewPageViewModel : PageViewModelBase
         return profileInfo;
     }
 
-    private int CalculateRecommendedRam(SettingsInfo settings)
+    private int CalculateRecommendedRam(SettingsInfo settings, ProfileReadDto selectedProfile)
     {
         var maxRam = (int)_systemService.GetMaxRam();
-        var recommendedRam = settings.IsDynamicRam ? ListViewModel.SelectedProfile?.RecommendedRam ?? 1024 : Convert.ToInt32(settings.RamValue);
+        var recommendedRam = settings.IsDynamicRam ? selectedProfile.RecommendedRam : Convert.ToInt32(settings.RamValue);
 
         var minValue = Math.Min(recommendedRam, maxRam);
 
-        return minValue == 0 && ListViewModel.SelectedProfile?.RecommendedRam == 0 ? 512 : minValue;
+        return minValue == 0 && selectedProfile.RecommendedRam == 0 ? 512 : minValue;
     }
 
     private static string FormatBytes(long bytes)
@@ -522,37 +531,30 @@ public class OverviewPageViewModel : PageViewModelBase
 
     private async Task LoadProfiles()
     {
-        ResponseMessage<List<ProfileReadDto>> profilesData;
-        if (_backendChecker.IsOffline)
+        // A live access change can overtake the initial request.
+        var request = ++_profileRequest;
+        try
         {
-            profilesData = await _gmlManager.GetOfflineProfiles();
+            var response = _backendChecker.IsOffline
+                ? await _gmlManager.GetOfflineProfiles()
+                : await _gmlManager.GetProfiles(User.AccessToken);
+
+            var profiles = response.Data;
+            var preferredName = ListViewModel.SelectedProfile?.Name;
+            if (profiles is { Count: > 0 } && preferredName == null)
+                preferredName = await _storageService.GetAsync<string>(StorageConstants.LastSelectedProfileName);
+
+            if (request == _profileRequest)
+                ListViewModel.SetProfiles(profiles, preferredName);
         }
-        else
+        catch
         {
-            profilesData = await _gmlManager.GetProfiles(User.AccessToken);
+            if (request != _profileRequest)
+                return;
+
+            ListViewModel.SetProfiles(null);
+            throw;
         }
-
-        // Debug: проверяем что приходит в Background
-        if (profilesData.Data != null)
-        {
-            foreach (var p in profilesData.Data)
-            {
-                Debug.WriteLine($"Profile: {p.Name}, Background: {p.Background ?? "NULL"}");
-            }
-        }
-
-        ListViewModel.Profiles = new ObservableCollection<ProfileReadDto>(profilesData.Data ?? []);
-
-        var lastSelectedProfileName = await _storageService.GetAsync<string>(StorageConstants.LastSelectedProfileName);
-
-        if (!string.IsNullOrEmpty(lastSelectedProfileName) &&
-            ListViewModel.Profiles.FirstOrDefault(c => c.Name == lastSelectedProfileName) is { } profile)
-            ListViewModel.SelectedProfile = profile;
-
-        ListViewModel.SelectedProfile ??= ListViewModel.Profiles.FirstOrDefault();
-
-        // НОВОЕ: Устанавливаем начальное состояние видимости кнопки при первой загрузке
-        UpdateModsButtonVisibility(ListViewModel.SelectedProfile);
     }
 
     private async Task Reconnect()

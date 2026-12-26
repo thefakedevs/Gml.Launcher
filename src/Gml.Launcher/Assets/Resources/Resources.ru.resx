@@ -159,6 +159,12 @@
   <data name="Cabinet" xml:space="preserve">
     <value>Личный кабинет</value>
   </data>
+  <data name="NoAvailableProfiles" xml:space="preserve">
+    <value>Сейчас нет доступных профилей</value>
+  </data>
+  <data name="ProfilesLoadFailed" xml:space="preserve">
+    <value>Не удалось загрузить список профилей</value>
+  </data>
   <data name="ProfileNotConfigured" xml:space="preserve">
     <value>Профиль не настроен, запуск текущего клиента не доступен</value>
   </data>

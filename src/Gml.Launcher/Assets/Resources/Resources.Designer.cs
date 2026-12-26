@@ -515,6 +515,10 @@ namespace Gml.Launcher.Assets.Resources {
 
         public static string CancelLaunch => ResourceManager.GetString("CancelLaunch", resourceCulture);
 
+        public static string NoAvailableProfiles => ResourceManager.GetString("NoAvailableProfiles", resourceCulture);
+
+        public static string ProfilesLoadFailed => ResourceManager.GetString("ProfilesLoadFailed", resourceCulture);
+
         /// <summary>
         ///   Ищет локализованную строку, похожую на Play in.
         /// </summary>
