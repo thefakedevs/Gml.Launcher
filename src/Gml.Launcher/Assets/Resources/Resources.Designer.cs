@@ -513,6 +513,8 @@ namespace Gml.Launcher.Assets.Resources {
             }
         }
 
+        public static string CancelLaunch => ResourceManager.GetString("CancelLaunch", resourceCulture);
+
         /// <summary>
         ///   Ищет локализованную строку, похожую на Play in.
         /// </summary>

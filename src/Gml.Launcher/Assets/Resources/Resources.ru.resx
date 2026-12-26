@@ -126,6 +126,9 @@
   <data name="Password" xml:space="preserve">
     <value>Пароль</value>
   </data>
+  <data name="CancelLaunch" xml:space="preserve">
+    <value>ОТМЕНА</value>
+  </data>
   <data name="Play" xml:space="preserve">
     <value>ИГРАТЬ</value>
   </data>

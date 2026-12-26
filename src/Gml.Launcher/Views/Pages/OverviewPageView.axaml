@@ -74,6 +74,8 @@
                                        Grid.Row="2"
                                        Classes.Animated="{Binding ListViewModel.HasSelectedItem}"
                                        PlayCommand="{Binding PlayCommand}"
+                                       Classes.Launching="{Binding IsProcessing}"
+                                       CancelLaunchCommand="{Binding CancelLaunchCommand}"
                                        SettingsCommand="{Binding GoSettingsCommand}"
                                        GoModsCommand="{Binding GoModsCommand}"
                                        IsVisible="{Binding ListViewModel.HasSelectedItem}"

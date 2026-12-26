@@ -126,6 +126,9 @@
   <data name="Password" xml:space="preserve">
     <value>密码</value>
   </data>
+  <data name="CancelLaunch" xml:space="preserve">
+    <value>取消</value>
+  </data>
   <data name="Play" xml:space="preserve">
     <value>玩</value>
   </data>

@@ -145,6 +145,7 @@ public class OverviewPageViewModel : PageViewModelBase
         LogoutCommand = ReactiveCommand.CreateFromTask(OnLogout);
 
         PlayCommand = ReactiveCommand.CreateFromTask(StartGame);
+        CancelLaunchCommand = ReactiveCommand.Create(() => _launchCancellation?.Cancel());
 
         BackendIsActive = !_backendChecker.IsOffline;
 
@@ -158,6 +159,8 @@ public class OverviewPageViewModel : PageViewModelBase
     public ICommand GoModsCommand { get; set; }
     public ICommand LogoutCommand { get; set; }
     public ICommand PlayCommand { get; set; }
+    public ICommand CancelLaunchCommand { get; }
+    private CancellationTokenSource? _launchCancellation;
     public ICommand GoSettingsCommand { get; set; }
     public ICommand HomeCommand { get; set; }
     public ListViewModel ListViewModel { get; } = new();
@@ -241,12 +244,25 @@ public class OverviewPageViewModel : PageViewModelBase
 
     private async Task StartGame()
     {
-        var tokenSource = new CancellationTokenSource();
-        var cancellationToken = tokenSource.Token;
-        var disposable =  new CompositeDisposable();
-
-        await ExecuteFromNewThread(async () =>
+        using var tokenSource = new CancellationTokenSource();
+        _launchCancellation = tokenSource;
+        IsProcessing = true;
+        try
         {
+            await LaunchGame(tokenSource.Token);
+        }
+        finally
+        {
+            _launchCancellation = null;
+            UpdateProgress(string.Empty, string.Empty, false);
+        }
+    }
+
+    private Task LaunchGame(CancellationToken cancellationToken)
+    {
+        return ExecuteFromNewThread(async () =>
+        {
+            var disposable = new CompositeDisposable();
             try
             {
                 UpdateProgress(
@@ -254,14 +270,18 @@ public class OverviewPageViewModel : PageViewModelBase
                     LocalizationService.GetString(ResourceKeysDictionary.CheckingFileIntegrity),
                     true);
 
-                var profileInfo = await GetProfileInfo();
+                var profileInfo = await GetProfileInfo(cancellationToken);
 
                 _gmlManager.Gameloader.GameLaunched
                     .ObserveOn(RxApp.MainThreadScheduler)
                     .Subscribe(c => _mainViewModel._gameLaunched.OnNext(true))
                     .DisposeWith(disposable);
 
-                await _gmlManager.Gameloader.StartGameAsync(profileInfo, !_backendChecker.IsOffline);
+                await _gmlManager.Gameloader.StartGameAsync(profileInfo, !_backendChecker.IsOffline, cancellationToken);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                // The user cancelled launch preparation.
             }
             catch (UnauthorizedAccessException)
             {
@@ -317,7 +337,6 @@ public class OverviewPageViewModel : PageViewModelBase
             {
                 disposable.Dispose();
                 Dispatcher.UIThread.Invoke(() => _mainViewModel._gameLaunched.OnNext(false));
-                UpdateProgress(string.Empty, string.Empty, false);
                 if (!_backendChecker.IsOffline)
                 {
                     await _gmlManager.UpdateDiscordRpcState(
@@ -327,7 +346,7 @@ public class OverviewPageViewModel : PageViewModelBase
         });
     }
 
-    private async Task<ResponseMessage<ProfileReadInfoDto?>?> GetProfileInfo()
+    private async Task<ResponseMessage<ProfileReadInfoDto?>?> GetProfileInfo(CancellationToken cancellationToken)
     {
         UpdateProgress(
             LocalizationService.GetString(ResourceKeysDictionary.Updating),
@@ -358,13 +377,14 @@ public class OverviewPageViewModel : PageViewModelBase
 
         ResponseMessage<ProfileReadInfoDto?>? profileInfo;
 
+        cancellationToken.ThrowIfCancellationRequested();
         if (_backendChecker.IsOffline)
         {
             profileInfo = await _gmlManager.GetProfileInfoOffline(localProfile);
         }
         else
         {
-            profileInfo = await _gmlManager.GetProfileInfo(localProfile);
+            profileInfo = await _gmlManager.GetProfileInfo(localProfile, cancellationToken);
         }
 
         return profileInfo;

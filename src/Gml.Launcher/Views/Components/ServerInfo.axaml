@@ -63,12 +63,17 @@
                     <!--            FontSize="14" /> -->
 
                     <StackPanel Spacing="10" Orientation="Horizontal">
-                        <controls:GmlButton Classes="TextIcon Primary"
+                        <controls:GmlButton Classes="TextIcon Primary Play"
                                             IconPath="/Assets/Images/login.svg"
                                             Command="{TemplateBinding PlayCommand}"
                                             IconSize="24"
                                             FontSize="16"
                                             Text="{x:Static lang:Resources.Play}" />
+
+                        <controls:GmlButton Classes="Text Primary CancelLaunch"
+                                            Command="{TemplateBinding CancelLaunchCommand}"
+                                            FontSize="16"
+                                            Text="{x:Static lang:Resources.CancelLaunch}" />
 
                         <controls:GmlButton Classes="TextIcon Secondary"
                                             Command="{TemplateBinding SettingsCommand}"
@@ -99,6 +104,12 @@
         <Setter Property="IsVisible" Value="True" />
     </Style>
     <Style Selector="controls|ServerInfo[ProfileName=SvoCraft] /template/ TextBlock#ProfileTitle">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="controls|ServerInfo.Launching /template/ controls|GmlButton.Play">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+    <Style Selector="controls|ServerInfo:not(.Launching) /template/ controls|GmlButton.CancelLaunch">
         <Setter Property="IsVisible" Value="False" />
     </Style>
 </Styles>

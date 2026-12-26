@@ -126,6 +126,9 @@
   <data name="Password" xml:space="preserve">
     <value>Password</value>
   </data>
+  <data name="CancelLaunch" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
   <data name="Play" xml:space="preserve">
     <value>Play</value>
   </data>

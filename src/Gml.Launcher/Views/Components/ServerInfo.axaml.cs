@@ -21,6 +21,15 @@ public class ServerInfo : TemplatedControl
         AvaloniaProperty.Register<ServerInfo, ICommand>(
             nameof(PlayCommand));
 
+    public static readonly StyledProperty<ICommand> CancelLaunchCommandProperty =
+        AvaloniaProperty.Register<ServerInfo, ICommand>(nameof(CancelLaunchCommand));
+
+    public ICommand CancelLaunchCommand
+    {
+        get => GetValue(CancelLaunchCommandProperty);
+        set => SetValue(CancelLaunchCommandProperty, value);
+    }
+
     public static readonly StyledProperty<ICommand> SettingsCommandProperty =
         AvaloniaProperty.Register<ServerInfo, ICommand>(
             nameof(SettingsCommand));
