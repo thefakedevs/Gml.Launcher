@@ -291,9 +291,17 @@ public class OverviewPageViewModel : PageViewModelBase
             {
                 // The user cancelled launch preparation.
             }
-            catch (UnauthorizedAccessException)
+            catch (GmlUnauthorizedException)
             {
                 await OnLogout(CancellationToken.None);
+            }
+            catch (UnauthorizedAccessException exception)
+            {
+                // Filesystem errors (locked/read-only files) are not session problems:
+                // report them instead of logging the user out.
+                ShowError(ResourceKeysDictionary.Error, string.Join(". ", exception.Message));
+                SentrySdk.CaptureException(exception);
+                Console.WriteLine(exception);
             }
             catch (ProfileNotLoadedException exception)
             {
