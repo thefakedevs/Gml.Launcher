@@ -537,6 +537,8 @@ namespace Gml.Launcher.Assets.Resources {
             }
         }
 
+        public static string StopGame => ResourceManager.GetString("StopGame", resourceCulture);
+
         /// <summary>
         ///   Ищет локализованную строку, похожую на Preparing to launch....
         /// </summary>

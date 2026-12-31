@@ -8,6 +8,8 @@ using Gml.Launcher.ViewModels.Base;
 using Gml.Web.Api.Domains.System;
 using GmlCore.Interfaces.Storage;
 using ReactiveUI.Fody.Helpers;
+using ReactiveUI;
+using System.Reactive.Linq;
 using Sentry;
 using Splat;
 using System;
@@ -117,12 +119,10 @@ public class SplashScreenViewModel : WindowViewModelBase
                     var exePath = Process.GetCurrentProcess().MainModule?.FileName
                                   ?? throw new Exception(ResourceKeysDictionary.FailedOs);
 
-                    var process = _manager.ProgressChanged.Subscribe(
+                    using var process = _manager.ProgressChanged.ObserveOn(RxApp.MainThreadScheduler).Subscribe(
                         percentage => Progress = Convert.ToInt16(percentage));
 
                     await _manager.UpdateCurrentLauncher(versionInfo, osType, Path.GetFileName(exePath));
-
-                    process.Dispose();
                 }
             }
 
@@ -140,6 +140,12 @@ public class SplashScreenViewModel : WindowViewModelBase
         catch (Exception exception)
         {
             SentrySdk.CaptureException(exception);
+            ChangeState($"{_localizationService.GetString(ResourceKeysDictionary.Error)} ({exception.GetType().Name})", true);
+            await Task.Delay(3000);
+        }
+        finally
+        {
+            _timer.Stop();
         }
         ChangeState(_localizationService.GetString(ResourceKeysDictionary.Launching), true);
         await Task.Delay(500);

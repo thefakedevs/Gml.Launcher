@@ -30,27 +30,11 @@ public class BackendChecker: IBackendChecker
 
     public async Task UpdateBackendStatus()
     {
-        GlobalVariables.BackendInactive = await BackendIsActive() == false;
+        GlobalVariables.BackendInactive = _manager is GmlClientManager client
+            ? !await client.SelectBackendAsync(ResourceKeysDictionary.SecondaryHost)
+            : !await BackendIsActive();
     }
 
-    public Task<bool> BackendIsActive()
-    {
-        try
-        {
-            return GmlClientManager.CheckApiAsync(_manager.HostUri.ToString());
-        }
-        catch (TaskCanceledException exception)
-        {
-            SentrySdk.CaptureException(exception);
-            Console.WriteLine(exception);
-            return Task.FromResult(false);
-        }
-        catch (HttpRequestException exception)
-        {
-            SentrySdk.CaptureException(exception);
-            Console.WriteLine(exception);
-            return Task.FromResult(false);
-        }
-    }
+    public Task<bool> BackendIsActive() => GmlClientManager.CheckApiAsync(_manager.HostUri.ToString());
 }
 

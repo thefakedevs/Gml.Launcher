@@ -345,4 +345,28 @@
   <data name="TwoFactorDescription" xml:space="preserve">
     <value>请输入您身份验证应用中的验证码。</value>
   </data>
+  <data name="ValidatingBeforeUpdate" xml:space="preserve">
+    <value>检查配置文件</value>
+  </data>
+  <data name="Cleaning" xml:space="preserve">
+    <value>检查额外的可执行文件</value>
+  </data>
+  <data name="Downloading" xml:space="preserve">
+    <value>下载文件</value>
+  </data>
+  <data name="VerifyingDownload" xml:space="preserve">
+    <value>验证下载</value>
+  </data>
+  <data name="CreatingProcess" xml:space="preserve">
+    <value>创建游戏进程</value>
+  </data>
+  <data name="FinalIntegrityCheck" xml:space="preserve">
+    <value>启动前检查可执行文件</value>
+  </data>
+  <data name="Starting" xml:space="preserve">
+    <value>启动游戏</value>
+  </data>
+  <data name="StopGame" xml:space="preserve">
+    <value>停止游戏</value>
+  </data>
 </root>

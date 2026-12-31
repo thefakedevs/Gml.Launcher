@@ -364,4 +364,28 @@
   <data name="DataDialogDescription" xml:space="preserve">
     <value>Эта кнопка очистит все локальные данные, в том числе ваши настройки</value>
   </data>
+  <data name="ValidatingBeforeUpdate" xml:space="preserve">
+    <value>Проверка файлов профиля</value>
+  </data>
+  <data name="Cleaning" xml:space="preserve">
+    <value>Проверка лишних исполняемых файлов</value>
+  </data>
+  <data name="Downloading" xml:space="preserve">
+    <value>Загрузка файлов</value>
+  </data>
+  <data name="VerifyingDownload" xml:space="preserve">
+    <value>Проверка загрузки</value>
+  </data>
+  <data name="CreatingProcess" xml:space="preserve">
+    <value>Подготовка игрового процесса</value>
+  </data>
+  <data name="FinalIntegrityCheck" xml:space="preserve">
+    <value>Проверка исполняемых файлов перед запуском</value>
+  </data>
+  <data name="Starting" xml:space="preserve">
+    <value>Запуск игры</value>
+  </data>
+  <data name="StopGame" xml:space="preserve">
+    <value>Остановить игру</value>
+  </data>
 </root>

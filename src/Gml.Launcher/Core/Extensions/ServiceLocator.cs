@@ -90,11 +90,9 @@ public static class ServiceLocator
     private static GmlClientManager RegisterGmlManager(SystemService systemService, string installationDirectory,
         string[] arguments)
     {
-        var gateWay = GmlClientManager.CheckApiStatus(ResourceKeysDictionary.Host, ResourceKeysDictionary.SecondaryHost);
-
         var manager = new GmlClientManager(
             installationDirectory,
-            gateWay,
+            ResourceKeysDictionary.Host,
             new GameLoader(),
             ResourceKeysDictionary.FolderName,
             systemService.GetOsType());

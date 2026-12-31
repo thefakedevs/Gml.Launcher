@@ -70,6 +70,10 @@
                     </ScrollViewer>
                 </Grid>
 -->
+                <Button Grid.Row="2" Grid.Column="0" HorizontalAlignment="Left"
+                        IsVisible="{Binding IsGameRunning}" Command="{Binding StopGameCommand}"
+                        Content="{x:Static lang:Resources.StopGame}" />
+
                 <!-- Server Info -->
                 <components:ServerInfo Grid.Column="0"
                                        Grid.Row="2"
@@ -79,7 +83,6 @@
                                        CancelLaunchCommand="{Binding CancelLaunchCommand}"
                                        SettingsCommand="{Binding GoSettingsCommand}"
                                        GoModsCommand="{Binding GoModsCommand}"
-                                       IsVisible="{Binding ListViewModel.HasSelectedItem}"
                                        BackendIsNotOffline="{Binding BackendIsActive}"
                                        IsModsButtonVisible="{Binding IsModsButtonVisible}"
                                        ProfileName="{Binding ListViewModel.SelectedProfile.DisplayName, FallbackValue={x:Null}}"
@@ -90,7 +93,14 @@
                                        CreateDate="{Binding ListViewModel.SelectedProfile.CreateDate, FallbackValue={x:Null}}"
                                        Status="{x:Static lang:Resources.Available}"
                                        VerticalAlignment="Center"
-                                       HorizontalAlignment="Left" />
+                                       HorizontalAlignment="Left">
+                    <components:ServerInfo.IsVisible>
+                        <MultiBinding Converter="{x:Static BoolConverters.And}">
+                            <Binding Path="ListViewModel.HasSelectedItem" />
+                            <Binding Path="!IsGameRunning" />
+                        </MultiBinding>
+                    </components:ServerInfo.IsVisible>
+                </components:ServerInfo>
 
                 <!-- Footer -->
                 <Grid Grid.Row="4"

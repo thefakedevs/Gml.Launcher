@@ -366,4 +366,28 @@ To exit offline mode, make sure that the server is available, and then restart t
   <data name="DataDialogDescription" xml:space="preserve">
     <value>This button will delete all local data</value>
   </data>
+  <data name="ValidatingBeforeUpdate" xml:space="preserve">
+    <value>Checking profile files</value>
+  </data>
+  <data name="Cleaning" xml:space="preserve">
+    <value>Checking extra executables</value>
+  </data>
+  <data name="Downloading" xml:space="preserve">
+    <value>Downloading files</value>
+  </data>
+  <data name="VerifyingDownload" xml:space="preserve">
+    <value>Verifying download</value>
+  </data>
+  <data name="CreatingProcess" xml:space="preserve">
+    <value>Creating game process</value>
+  </data>
+  <data name="FinalIntegrityCheck" xml:space="preserve">
+    <value>Checking executables before launch</value>
+  </data>
+  <data name="Starting" xml:space="preserve">
+    <value>Starting game</value>
+  </data>
+  <data name="StopGame" xml:space="preserve">
+    <value>Stop game</value>
+  </data>
 </root>

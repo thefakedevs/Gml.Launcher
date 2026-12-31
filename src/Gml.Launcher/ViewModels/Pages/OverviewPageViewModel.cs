@@ -44,9 +44,7 @@ public class OverviewPageViewModel : PageViewModelBase
 {
     private readonly IDisposable? _closeEvent;
     private readonly IGmlClientManager _gmlManager;
-    private readonly IDisposable? _loadedLoaded;
     private readonly MainWindowViewModel _mainViewModel;
-    private readonly IDisposable? _maxCountLoaded;
     private readonly IObservable<bool> _onClosed;
     private readonly LogHandler _logHandler;
     private readonly IDisposable _profileNameChanged;
@@ -54,7 +52,6 @@ public class OverviewPageViewModel : PageViewModelBase
     private readonly ISystemService _systemService;
     private readonly IBackendChecker _backendChecker;
     private readonly ISettingsService _settingsService;
-    private readonly IDisposable? _speedSubscription;
     private int _profileRequest;
 
     internal OverviewPageViewModel(IScreen screen,
@@ -118,12 +115,6 @@ public class OverviewPageViewModel : PageViewModelBase
 
         HomeCommand = ReactiveCommand.Create(async () => await LoadProfiles());
 
-        _gmlManager.ProgressChanged.Subscribe(percentage =>
-        {
-            if (LoadingPercentage != percentage)
-                LoadingPercentage = percentage;
-        });
-
         _gmlManager.ProfilesChanges
             .ObserveOn(RxApp.MainThreadScheduler)
             .Subscribe(LoadProfilesAsync);
@@ -131,21 +122,10 @@ public class OverviewPageViewModel : PageViewModelBase
         _closeEvent ??= onClosed.Subscribe(KillGameProcess);
         _profileNameChanged ??= ListViewModel.ProfileChanged.Subscribe(OnProfileChanged);
 
-        _maxCountLoaded ??= _gmlManager.MaxFileCount.Subscribe(count => MaxCount = count);
-        _loadedLoaded ??= _gmlManager.LoadedFilesCount.Subscribe(ChangeLoadProcessDescription);
-
-        _speedSubscription = _gmlManager.DownloadedBytesDelta
-            .Buffer(TimeSpan.FromSeconds(1))
-            .ObserveOn(RxApp.MainThreadScheduler)
-            .Subscribe(list =>
-            {
-                var total = list.Sum(x => (long)x);
-                LoadingSpeed = total > 0 ? $"{FormatBytes(total)}/s" : string.Empty;
-            });
-
         LogoutCommand = ReactiveCommand.CreateFromTask(OnLogout);
 
         PlayCommand = ReactiveCommand.CreateFromTask(StartGame);
+        StopGameCommand = ReactiveCommand.Create(_gmlManager.Gameloader.ForceStop);
         CancelLaunchCommand = ReactiveCommand.Create(() => _launchCancellation?.Cancel());
 
         BackendIsActive = !_backendChecker.IsOffline;
@@ -160,6 +140,10 @@ public class OverviewPageViewModel : PageViewModelBase
     public ICommand GoModsCommand { get; set; }
     public ICommand LogoutCommand { get; set; }
     public ICommand PlayCommand { get; set; }
+    public ICommand StopGameCommand { get; }
+    [Reactive] public bool IsGameRunning { get; private set; }
+    private LaunchStage? _stage;
+
     public ICommand CancelLaunchCommand { get; }
     private CancellationTokenSource? _launchCancellation;
     public ICommand GoSettingsCommand { get; set; }
@@ -168,7 +152,7 @@ public class OverviewPageViewModel : PageViewModelBase
     public ILauncherUser User { get; }
     public bool BackendIsActive { get; }
 
-    [Reactive] public int? LoadingPercentage { get; set; }
+    [Reactive] public string LoadingPercentage { get; set; } = string.Empty;
     [Reactive] public int? MaxCount { get; set; }
     [Reactive] public int? LoadedCount { get; set; }
 
@@ -225,16 +209,6 @@ public class OverviewPageViewModel : PageViewModelBase
             launchVersion.Contains(keyword, StringComparison.CurrentCultureIgnoreCase));
     }
 
-    private void ChangeLoadProcessDescription(int count)
-    {
-        LoadedCount = count;
-
-        Description =
-            $"{LocalizationService.GetString(ResourceKeysDictionary.Stay)}: " +
-            $"{MaxCount - LoadedCount} " +
-            $"{LocalizationService.GetString(ResourceKeysDictionary.Files)}";
-    }
-
     private async void SaveSelectedServer(ProfileReadDto? profile)
     {
         if (profile != null)
@@ -254,125 +228,148 @@ public class OverviewPageViewModel : PageViewModelBase
     {
         using var tokenSource = new CancellationTokenSource();
         _launchCancellation = tokenSource;
+        ResetProgress();
         IsProcessing = true;
         try
         {
-            await LaunchGame(tokenSource.Token);
+            await new LaunchProgress().RunAsync(_gmlManager, RxApp.MainThreadScheduler, RenderProgress,
+                () => LaunchGame(tokenSource.Token));
         }
         finally
         {
             _launchCancellation = null;
-            UpdateProgress(string.Empty, string.Empty, false);
+            _stage = null;
+            IsGameRunning = false;
+            IsProcessing = false;
+            Headline = Description = string.Empty;
+            ResetProgress();
+            _mainViewModel._gameLaunched.OnNext(false);
         }
     }
 
-    private Task LaunchGame(CancellationToken cancellationToken)
+    private void ResetProgress()
     {
-        return ExecuteFromNewThread(async () =>
+        LoadingPercentage = string.Empty;
+        MaxCount = LoadedCount = null;
+        LoadingSpeed = string.Empty;
+    }
+
+    private void RenderProgress(LaunchProgress progress)
+    {
+        IsProcessing = progress.IsProcessing;
+        IsGameRunning = progress.Stage == LaunchStage.Running;
+        _stage = progress.Stage;
+        MaxCount = progress.Maximum;
+        LoadedCount = progress.Loaded;
+        LoadingPercentage = progress.VisiblePercentage;
+        if (_stage != LaunchStage.Downloading) LoadingSpeed = string.Empty;
+        if (!IsProcessing || _stage is not { } stage) return;
+
+        Headline = LocalizationService.GetString(stage >= LaunchStage.CreatingProcess
+            ? ResourceKeysDictionary.Launching : ResourceKeysDictionary.Updating);
+        Description = LocalizationService.GetString(stage.ToString());
+        if (progress.VisibleCount != null) Description += $" · {progress.VisibleCount}";
+    }
+
+    private async Task LaunchGame(CancellationToken cancellationToken)
+    {
+        using var disposable = new CompositeDisposable();
+        try
         {
-            var disposable = new CompositeDisposable();
-            try
-            {
-                UpdateProgress(
-                    LocalizationService.GetString(ResourceKeysDictionary.Updating),
-                    LocalizationService.GetString(ResourceKeysDictionary.CheckingFileIntegrity),
-                    true);
-
-                var profileInfo = await GetProfileInfo(cancellationToken);
-
-                _gmlManager.Gameloader.GameLaunched
-                    .ObserveOn(RxApp.MainThreadScheduler)
-                    .Subscribe(c => _mainViewModel._gameLaunched.OnNext(true))
-                    .DisposeWith(disposable);
-
-                await _gmlManager.Gameloader.StartGameAsync(profileInfo, !_backendChecker.IsOffline, cancellationToken);
-            }
-            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-            {
-                // The user cancelled launch preparation.
-            }
-            catch (GmlUnauthorizedException)
-            {
-                await OnLogout(CancellationToken.None);
-            }
-            catch (UnauthorizedAccessException exception)
-            {
-                // Filesystem errors (locked/read-only files) are not session problems:
-                // report them instead of logging the user out.
-                ShowError(ResourceKeysDictionary.Error, string.Join(". ", exception.Message));
-                SentrySdk.CaptureException(exception);
-                Console.WriteLine(exception);
-            }
-            catch (ProfileNotLoadedException exception)
-            {
-                ShowError(ResourceKeysDictionary.Error,
-                    LocalizationService.GetString(ResourceKeysDictionary.ProfileNotConfigured));
-                SentrySdk.CaptureException(exception);
-                Console.WriteLine(exception);
-            }
-            catch (FileNotFoundException exception)
-            {
-                ShowError(ResourceKeysDictionary.Error,
-                    LocalizationService.GetString(ResourceKeysDictionary.JavaNotFound));
-                SentrySdk.CaptureException(exception);
-                Console.WriteLine(exception);
-            }
-            catch (IOException ioException) when (_systemService.IsDiskFull(ioException))
-            {
-                ShowError(ResourceKeysDictionary.Error,
-                    LocalizationService.GetString(ResourceKeysDictionary.IsDiskFull));
-
-                SentrySdk.CaptureException(ioException);
-                Console.WriteLine(ioException);
-            }
-            catch (MinecraftException exception)
-            {
-                _logHandler.RecentLogs.Clear();
-                ShowError(ResourceKeysDictionary.Error,
-                    LocalizationService.GetString(SystemConstants.MinecraftExceptionStartException));
-
-                SentrySdk.CaptureException(exception);
-            }
-            catch (TaskCanceledException exception)
-            {
-                ShowError(ResourceKeysDictionary.Error,
-                    LocalizationService.GetString(SystemConstants.MinecraftExceptionStartException));
-
-                SentrySdk.CaptureException(exception);
-                Console.WriteLine(exception);
-                _logHandler.RecentLogs.Clear();
-            }
-            catch (Exception exception)
-            {
-                ShowError(ResourceKeysDictionary.Error, string.Join(". ", exception.Message));
-
-                SentrySdk.CaptureException(exception);
-                Console.WriteLine(exception);
-            }
-            finally
-            {
-                disposable.Dispose();
-                Dispatcher.UIThread.Invoke(() => _mainViewModel._gameLaunched.OnNext(false));
-                if (!_backendChecker.IsOffline)
+            var profileInfo = await GetProfileInfo(cancellationToken);
+            var scheduler = RxApp.MainThreadScheduler;
+            _gmlManager.DownloadedBytesDelta.Buffer(TimeSpan.FromSeconds(1)).ObserveOn(scheduler)
+                .Subscribe(list =>
                 {
-                    await _gmlManager.UpdateDiscordRpcState(
-                        LocalizationService.GetString(ResourceKeysDictionary.DefaultDRpcText));
-                }
-            }
-        });
+                    if (_stage != LaunchStage.Downloading) return;
+                    var total = list.Sum();
+                    LoadingSpeed = total > 0 ? $"{FormatBytes(total)}/s" : string.Empty;
+                }).DisposeWith(disposable);
+            _gmlManager.Gameloader.GameLaunched.ObserveOn(scheduler)
+                .Subscribe(_ => _mainViewModel._gameLaunched.OnNext(true)).DisposeWith(disposable);
+
+            var online = !_backendChecker.IsOffline;
+            await Task.Run(() => _gmlManager.Gameloader.StartGameAsync(profileInfo, online, cancellationToken),
+                cancellationToken);
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // The user cancelled launch preparation.
+        }
+        catch (GmlUnauthorizedException)
+        {
+            await OnLogout(CancellationToken.None);
+        }
+        catch (UnauthorizedAccessException exception)
+        {
+            // Filesystem errors (locked/read-only files) are not session problems:
+            // report them instead of logging the user out.
+            ShowError(ResourceKeysDictionary.Error, string.Join(". ", exception.Message));
+            SentrySdk.CaptureException(exception);
+            Console.WriteLine(exception);
+        }
+        catch (ProfileNotLoadedException exception)
+        {
+            ShowError(ResourceKeysDictionary.Error,
+                LocalizationService.GetString(ResourceKeysDictionary.ProfileNotConfigured));
+            SentrySdk.CaptureException(exception);
+            Console.WriteLine(exception);
+        }
+        catch (FileNotFoundException exception)
+        {
+            ShowError(ResourceKeysDictionary.Error,
+                LocalizationService.GetString(ResourceKeysDictionary.JavaNotFound));
+            SentrySdk.CaptureException(exception);
+            Console.WriteLine(exception);
+        }
+        catch (IOException ioException) when (_systemService.IsDiskFull(ioException))
+        {
+            ShowError(ResourceKeysDictionary.Error,
+                LocalizationService.GetString(ResourceKeysDictionary.IsDiskFull));
+
+            SentrySdk.CaptureException(ioException);
+            Console.WriteLine(ioException);
+        }
+        catch (MinecraftException exception)
+        {
+            _logHandler.RecentLogs.Clear();
+            ShowError(ResourceKeysDictionary.Error,
+                LocalizationService.GetString(SystemConstants.MinecraftExceptionStartException));
+
+            SentrySdk.CaptureException(exception);
+        }
+        catch (TaskCanceledException exception)
+        {
+            ShowError(ResourceKeysDictionary.Error,
+                LocalizationService.GetString(SystemConstants.MinecraftExceptionStartException));
+
+            SentrySdk.CaptureException(exception);
+            Console.WriteLine(exception);
+            _logHandler.RecentLogs.Clear();
+        }
+        catch (Exception exception)
+        {
+            ShowError(ResourceKeysDictionary.Error, string.Join(". ", exception.Message));
+
+            SentrySdk.CaptureException(exception);
+            Console.WriteLine(exception);
+        }
+        finally
+        {
+            if (!_backendChecker.IsOffline)
+                UpdatePresence(LocalizationService.GetString(ResourceKeysDictionary.DefaultDRpcText));
+        }
     }
 
     private async Task<ResponseMessage<ProfileReadInfoDto?>?> GetProfileInfo(CancellationToken cancellationToken)
     {
         var selectedProfile = ListViewModel.SelectedProfile ?? throw new ProfileNotLoadedException();
-        UpdateProgress(
-            LocalizationService.GetString(ResourceKeysDictionary.Updating),
-            LocalizationService.GetString(ResourceKeysDictionary.UpdatingDescription),
-            true);
+        Headline = LocalizationService.GetString(ResourceKeysDictionary.Updating);
+        Description = LocalizationService.GetString(ResourceKeysDictionary.UpdatingDescription);
 
         if (!_backendChecker.IsOffline)
         {
-            await _gmlManager.UpdateDiscordRpcState(
+            UpdatePresence(
                 $"{LocalizationService.GetString(ResourceKeysDictionary.PlayDRpcText)} \"{selectedProfile.DisplayName}\"");
         }
 
@@ -431,17 +428,25 @@ public class OverviewPageViewModel : PageViewModelBase
         return string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.##} {1}", max, orders[order]);
     }
 
-    private void UpdateProgress(string headline, string description, bool isProcessing, int? percentage = null)
-    {
+    private readonly SemaphoreSlim _presenceLock = new(1, 1);
 
-        Dispatcher.UIThread.Invoke(() =>
+    private void UpdatePresence(string state)
+    {
+        _ = Task.Run(async () =>
         {
-            Headline = headline;
-            Description = description;
-            IsProcessing = isProcessing;
-            LoadingPercentage = percentage;
-            if (!IsProcessing)
-                LoadingSpeed = string.Empty;
+            await _presenceLock.WaitAsync();
+            try
+            {
+                await _gmlManager.UpdateDiscordRpcState(state);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Trace.WriteLine($"Discord RPC: {ex.GetType().Name}");
+            }
+            finally
+            {
+                _presenceLock.Release();
+            }
         });
     }
 
@@ -466,8 +471,7 @@ public class OverviewPageViewModel : PageViewModelBase
 
             if (!_backendChecker.IsOffline)
             {
-                await _gmlManager.LoadDiscordRpc();
-                await _gmlManager.UpdateDiscordRpcState(
+                UpdatePresence(
                     LocalizationService.GetString(ResourceKeysDictionary.DefaultDRpcText));
             }
         }
