@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="96" viewBox="0 0 160 96" role="img" aria-label="SvoCraft · Свой">
+<title>SvoCraft · Свой</title>
+<path id="wing-left" fill="#ECEFE9" fill-rule="evenodd" d="M0 0H80L16 96H0Z"/>
+<path id="slash" fill="#F7A41D" fill-rule="evenodd" d="M96 0H128L64 96H32Z"/>
+<path id="wing-right" fill="#ECEFE9" fill-rule="evenodd" d="M144 0H160V96H80Z"/>
+</svg>
