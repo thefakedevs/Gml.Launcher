@@ -276,6 +276,9 @@
   <data name="ModsEmpty" xml:space="preserve">
     <value>There are no optional mods available for this profile. If you have any suggestions, please notify the administration.</value>
   </data>
+  <data name="OptionalModToggleError" xml:space="preserve">
+    <value>Could not change the mod state. The file does not match the manifest or a second copy exists. Existing files were not changed.</value>
+  </data>
   <data name="Empty" xml:space="preserve">
     <value>Empty</value>
   </data>

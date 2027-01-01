@@ -59,36 +59,55 @@ public class ModsPageViewModel : PageViewModelBase
 
     private async void ChangeModState(ExternalModReadDto mod)
     {
+        var requestedState = mod.IsSelected;
         try
         {
-            var file = Directory.GetFiles(_modsDirectory, $"{mod.Name}*").FirstOrDefault();
+            if (!string.Equals(Path.GetFileName(mod.FileName), mod.FileName, StringComparison.Ordinal) ||
+                mod.FileName.Contains('/') || mod.FileName.Contains('\\') ||
+                !mod.FileName.EndsWith("-optional-mod.jar", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("Invalid optional mod file name.");
+            var enabledPath = Path.Combine(_modsDirectory, mod.FileName);
+            var disabledPath = enabledPath + ".disabled";
+            var enabledExists = File.Exists(enabledPath);
+            var disabledExists = File.Exists(disabledPath);
 
-            var fileNeedLoad = file is null || !File.Exists(file) || new FileInfo(file).Length == 0;
-
-            if (fileNeedLoad && _profileInfo?.Data is { } profileInfo)
+            if (enabledExists && disabledExists)
             {
-                var fileToDownload = profileInfo.Files.FirstOrDefault(c => c.Name == mod.FileName);
-                if (fileToDownload != null)
-                    await _gmlManager.DownloadFiles([fileToDownload]);
-                file = Directory.GetFiles(_modsDirectory, $"{mod.Name}*").FirstOrDefault();
+                mod.IsSelected = true;
+                ShowError(ResourceKeysDictionary.Error,
+                    LocalizationService.GetString(SystemConstants.OptionalModToggleError));
+                return;
             }
 
-            var isFullLoaded = file is not null && File.Exists(file) && new FileInfo(file).Length > 0;
-
-            if (isFullLoaded && _gmlManager.ToggleOptionalMod(file, mod.IsSelected))
+            if (requestedState == enabledExists)
             {
-                // ShowSuccess(SystemConstants.Success,
-                //     mod.IsSelected
-                //         ? LocalizationService.GetString(SystemConstants.ModEnabled)
-                //         : LocalizationService.GetString(SystemConstants.ModDisabled));
+                mod.IsSelected = enabledExists;
+                return;
+            }
+
+            var file = enabledExists ? enabledPath : disabledPath;
+            var fileNeedLoad = !File.Exists(file) || new FileInfo(file).Length == 0;
+            var expectedFile = _profileInfo?.Data?.Files.FirstOrDefault(c => c.Name == mod.FileName);
+
+            if (requestedState && fileNeedLoad && expectedFile is not null)
+            {
+                await _gmlManager.DownloadFiles([expectedFile]);
+                file = File.Exists(enabledPath) ? enabledPath : disabledPath;
+            }
+
+            if (!File.Exists(file) || !_gmlManager.ToggleOptionalMod(file, requestedState, expectedFile))
+            {
+                mod.IsSelected = !requestedState;
+                ShowError(ResourceKeysDictionary.Error,
+                    LocalizationService.GetString(SystemConstants.OptionalModToggleError));
             }
         }
         catch (Exception exception)
         {
+            mod.IsSelected = !requestedState;
             ShowError(ResourceKeysDictionary.Error, exception.Message);
             SentrySdk.CaptureException(exception);
         }
-
     }
 
     private void LoadData()

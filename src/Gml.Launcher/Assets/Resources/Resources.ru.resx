@@ -276,6 +276,9 @@
   <data name="ModsEmpty" xml:space="preserve">
     <value>Для данного профиля нет опциональных модов, если у вас есть предложения, оповестите об этом администрацию</value>
   </data>
+  <data name="OptionalModToggleError" xml:space="preserve">
+    <value>Не удалось изменить состояние мода. Файл не совпадает с манифестом или существует вторая копия. Существующие файлы не изменены.</value>
+  </data>
   <data name="Empty" xml:space="preserve">
     <value>Пусто</value>
   </data>
